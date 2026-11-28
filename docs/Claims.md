@@ -138,6 +138,13 @@ Uppal et al. 2026, bioRxiv, doi 10.64898/2026.11.23.768645: fMRI test-retest. Co
 | M4 | Group exceeds individual reliability | Group Dice about 0.8, Spearman > 0.95 (N-back), above individual ICC | Same pattern as F3 (rank agreement flatters individual agreement) | 2026-11-28 | current |
 | M5 | CI method not comparable | Their ICC CIs are mean +/- 1.96 SD/sqrt(N voxels), not subject-level; ours are subject-level | Do not compare CI widths directly | 2026-11-28 | current |
 
+Literature scan 2026-11-28 (notes kept internally):
+
+| ID | Claim | Value | Relevance here | Date | Status |
+|---|---|---|---|---|---|
+| M6 | Gap | To our knowledge no published test-retest ICC, SEM or MDC exists for the speed-curvature exponent beta itself (2025 to 2026 web search; not exhaustive) | Novelty statement; keep "to our knowledge" | 2026-11-28 | open (needs a full database search before the paper says it) |
+| M7 | Beta is fitted in the velocity-curvature form | `regressDataEBR` regresses log v on log curvature and reports beta = -slope (`regressDataEBR.m:30-67`), called from `calculatePowerLaw.m:244`. Matic 2026 (Behav Res Methods 58:345, doi 10.3758/s13428-026-03227-2) reports that the angular-speed form inflates R^2 and that beta_VC = beta_AC - 1 | Method justification for the VC form | 2026-11-28 | current (pipeline checked); citation not yet checked in Zotero |
+
 ## L. Sample-size planning: the pilot power calculation (N=61)
 
 Zou (2012) via `ICC.Sample.Size::calculateIccSampleSize(p, p0 = 0.75, k = 2, alpha = 0.05, tails = 1, power = 0.80)`, with p the between-visit ICC(A,1) of SG+IRLS beta from the analysis_2025 pilot (N=61). The same settings are used for the final run (`icc_power_analysis.R`). The calculation was set as the MSc students' exercise (January 2026). Inputs: `analysis_2025/results/IRLS_ICC_PilotData.csv`; output: `analysis_2025/results/icc_power_output.csv` (both 2026-03-15, not in this repository).
