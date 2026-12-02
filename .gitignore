@@ -1,31 +1,43 @@
-# Code, tests and methods docs only. Participant data and every derived
-# output are released separately (repository with a DOI), never via git.
-data/
-handover/
-reports/
-figures/
+# Allow-list: ignore everything, then re-include only what the public repo
+# holds. A new file is private by default; to publish one, add it here.
+# Participant data and derived outputs are released separately (DOI).
 
-# Internal working notes kept off the public repo
-claude.md
-docs/ProjectLog.md
-docs/PublicationTodo.md
-docs/NoveltySearchBrief.md
-docs/README_CATI_MEDL_Continuum_Desiderata_v001.md
-docs/EmailIngestionPipeline.md
-docs/archive/
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/CITATION.cff
+!/src/
+!/tests/
+!/docs/
 
-# Stray and generated files
-email.html
-*.docx
-*.pdf
-*.xlsx
-*.eml
-*.mat
-*.asv
-*.mexw64
-__pycache__/
+# src: code only
+/src/*
+!/src/functions/
+!/src/R/
+/src/functions/*
+!/src/functions/*.m
+!/src/functions/*.R
+!/src/functions/*.py
+!/src/functions/*.sh
+/src/R/*
+!/src/R/*.R
+
+# tests: MATLAB tests only
+/tests/*
+!/tests/*.m
+
+# docs: named public files only (working notes, handoffs, pre-regs stay out)
+/docs/*
+!/docs/AnalysisPipeline.md
+!/docs/Claims.md
+!/docs/DesignNotes.md
+!/docs/SensitivityPlan_N48.md
+
+# Never, even inside allowed folders
 .DS_Store
 Thumbs.db
-
-# Harvey Neal's original R working folder (adapted copies live in src/R)
-HarveyR/
+*.asv
+*.mat
+*.mexw64
+__pycache__/
