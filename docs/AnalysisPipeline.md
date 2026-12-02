@@ -1504,6 +1504,61 @@ Beta_SG6_IRLS ICC(A,1) [95% CI], post hoc sensitivity (footnote level, not pre-r
 
 Reading: dropping the two 6-week gaps changes ICC by at most 0.016, with no class change. Restricting to <= 14 days raises the phi and Ellipse ICCs by 0.03 to 0.06 and lowers Square and Cursive, all well inside the CIs (and n falls to 37). Longer gaps do not mean larger visit-to-visit change: the only clear association is the opposite sign (Square, rho -0.44, Holm-adjusted p about 0.01 over 5 shapes). The long gaps cluster in particular ID blocks (the 3XX block has most of the 12 to 23 day gaps), so gap is confounded with cohort and experimenter; do not read the Square sign as a real effect. Conclusion: the reliability results do not depend on the uneven interval.
 
+## Between-visit SEM, MDC95 and tempo reliability (N = 48, 2026-11-15)
+
+*Adopts points 1-5 of the companion simulation project's SEM recommendations (2026-11-15); point 6 (beta_gen*) is left to that paper. Every number below comes from `data/processed/semReliability_N48_20261115_205624.csv`, written by `reportSEMReliability_2026` from the current N = 48 run (`trial_level_results_20261109_112129`) and `trial_tempo_20261109_112129` (`extractTrialTempo_2026`). Beta = SG6 + IRLS. CIs on SEM, MDC95, SD and tempo slope are participant-resampled percentile intervals (5000 resamples, seed 20261115); ICC CIs are the analytic ones from `computeICC`.*
+
+### Methods
+
+**Measurement error.** For each shape, visit means of beta formed an n x 2 matrix (participants x visits), the same matrix as the ICC(A,1). From the two-way ANOVA mean squares (MSR between participants, MSC between visits, MSE residual), the standard error of measurement for absolute agreement was SEM = sqrt(MSE + (MSC - MSE)/n), which keeps any systematic visit shift, as ICC(A,1) does; SEM for consistency, sqrt(MSE) = SD(V2 - V1)/sqrt(2), removes it. The minimal detectable change was MDC95 = 1.96 x sqrt(2) x SEM. Between-person SD was sqrt((MSR - MSE)/2). MDC95 was compared with 0.03, the size of the clinical group differences in beta reported by Cook et al. (2026) and Fourie et al. (2025).
+
+**Tempo.** Tempo was the dominant repetition frequency (Hz) of pen position within each trial, the peak of the linear-detrended x and y spectra between 0.1 and 5 Hz (the estimator used in the companion simulation paper), computed on the same Pencil samples as beta. Cursive has no repeating orbit and was not given a tempo. Tempo-adjusted beta used the pooled within participant-by-visit slope b of trial beta on trial log tempo, so that b is not driven by differences between people; adjusted visit mean = beta visit mean - b x visit mean of log tempo.
+
+### Results
+
+| Shape | Mean beta | ICC(A,1) [95% CI] | Between-person SD | SEM_A [CI] | MDC95 [CI] | MDC95 / 0.03 [CI] |
+|---|---|---|---|---|---|---|
+| phi=0.4 | 0.236 | 0.850 [0.748, 0.913] | 0.110 | 0.046 [0.035, 0.057] | 0.128 [0.098, 0.159] | 4.3 [3.3, 5.3] |
+| phi=0.8 | 0.249 | 0.878 [0.782, 0.932] | 0.098 | 0.037 [0.025, 0.048] | 0.101 [0.070, 0.134] | 3.4 [2.3, 4.5] |
+| Ellipse | 0.189 | 0.791 [0.655, 0.877] | 0.065 | 0.034 [0.025, 0.042] | 0.093 [0.070, 0.117] | 3.1 [2.3, 3.9] |
+| Square | 0.092 | 0.862 [0.765, 0.920] | 0.024 | 0.010 [0.007, 0.013] | 0.027 [0.020, 0.035] | 0.9 [0.7, 1.2] |
+| Cursive | 0.186 | 0.385 [0.117, 0.601] | 0.020 | 0.025 [0.010, 0.038] | 0.070 [0.029, 0.105] | 2.3 [1.0, 3.5] |
+
+SEM_C equals SEM_A except for phi=0.8 (0.035 vs 0.037) and Square (0.0094 vs 0.0096): only those shapes have a visit shift large enough to add to the error. The runICC_2026 formula (SD x sqrt(1 - ICC)) agrees within 0.0005 for every shape, and ICC(A,1) is identical to `icc_results_20261109_112131`.
+
+**Tempo and tempo-adjusted beta**
+
+| Shape | Median tempo (Hz) | Tempo ICC(A,1) [CI] | Slope b per log-unit tempo [CI] | Adjusted ICC(A,1) [CI] | Adjusted SEM_A | Adjusted between-person SD | Error variance explained by tempo |
+|---|---|---|---|---|---|---|---|
+| phi=0.4 | 0.23 | 0.81 [0.68, 0.89] | 0.047 [0.035, 0.062] | 0.84 [0.70, 0.92] | 0.041 | 0.092 | 23% |
+| phi=0.8 | 0.21 | 0.86 [0.77, 0.92] | 0.205 [0.157, 0.248] | 0.76 [0.59, 0.89] | 0.030 | 0.054 | 31% |
+| Ellipse | 0.48 | 0.78 [0.65, 0.87] | 0.133 [0.113, 0.150] | 0.51 [0.20, 0.74] | 0.026 | 0.026 | 41% |
+| Square | 0.29 | 0.77 [0.63, 0.87] | 0.033 [0.025, 0.042] | 0.79 [0.60, 0.88] | 0.009 | 0.017 | 13% |
+
+**Visit-2 shift**
+
+| Shape | Beta shift V2-V1 [95% CI] | Tempo shift | r(delta beta, delta log tempo) [CI] | Shift predicted by tempo | Shift after adjustment [CI] |
+|---|---|---|---|---|---|
+| phi=0.4 | +0.005 [-0.014, 0.024] | -2.1% | 0.73 [0.57, 0.84] | -0.001 | +0.006 [-0.010, 0.023] |
+| phi=0.8 | +0.017 [0.003, 0.032] | +2.8% (CI includes 0) | 0.54 [0.30, 0.71] | +0.006 | +0.012 [-0.000, 0.024] |
+| Ellipse | +0.003 [-0.011, 0.017] | +1.2% | 0.64 [0.44, 0.78] | +0.002 | +0.002 [-0.009, 0.012] |
+| Square | +0.003 [-0.001, 0.007] | +2.2% | 0.37 [0.09, 0.59] | +0.001 | +0.003 [-0.001, 0.006] |
+
+### Reading
+
+1. **A 0.03 difference cannot be detected in one person at one occasion** on phi=0.4, phi=0.8 or Ellipse (MDC95 is 3 to 4 times 0.03, and the CI lower bounds are above 2 times). Square reaches 0.03 (MDC95 0.027, CI 0.020 to 0.035), but its mean beta is only 0.09, so 0.03 is a third of its mean. Claims stay at the level of groups and of ranking people.
+2. **Ellipse: much of the reliable spread between people is tempo.** Tempo is itself reliable (ICC 0.78). Removing it lowers the error (SEM 0.034 to 0.026) but lowers the between-person SD more (0.065 to 0.026), so ICC falls from 0.79 to 0.51. Ellipse beta partly ranks people by how fast they go round. phi=0.8 shows the same effect, less strongly (0.88 to 0.76); phi=0.4 and Square barely change.
+3. **The phi=0.8 visit-2 shift is partly tempo.** People who sped up more at visit 2 also raised beta more (r = 0.54). The group tempo shift on its own is small (+2.8%, CI includes 0) and predicts about a third of the beta shift; after adjustment the shift is +0.012 with a CI touching 0. Report it as "a small shift, about a third accounted for by a small tempo increase".
+
+### Caveats
+
+- Tempo is the spectral peak, not a lap count. On the phi shapes the dominant peak may be a harmonic of the lap frequency; it is the same definition at both visits, so the ICC and the adjustment are unaffected, but do not quote phi-shape tempo as laps per second. Ellipse tempo (median 0.48 Hz, about 4.3 laps per 8.8 s trial) agrees with the companion simulation corpus (0.51 Hz on its 2,829 trials).
+- 9 of 11,516 templated-shape trials (phi=0.4 and phi=0.8, IDs 211, 301, 305, 312) sit at the lowest frequency bin (0.117 Hz, about one cycle per trial). They are kept.
+- The adjustment is a linear within-cell slope on log tempo; it is descriptive (how much of the instability tracks tempo), not a causal correction, and it is not pre-registered.
+- Trial counts: this run has 2,879 Ellipse trials (14,388 in all), from `trial_level_results_20261109_112129`. The companion corpus's 2,829 (older cohort) and 2,877 (stricter Ellipse-only import rules) were reconciled on 2026-11-22 (`reconcileEllipseCounts_2026`).
+
+Regenerate: `extractTrialTempo_2026();` then `reportSEMReliability_2026();` (tests: `tests/test_semFromVisitMatrix_2026.m`).
+
 ## Usage
 
 ```matlab
@@ -1538,6 +1593,10 @@ generateDayFigures_2026();   % day 1 vs day 2 measures + ICC heatmap
 % 8. Standalone: how far does beta move with the Butterworth cutoff?
 %    Writes its own CSV + PNG; does not touch the confirmatory pipeline.
 [sweepTable, sgRef] = sweepFilterCutoff_2026();
+
+% 9. Between-visit SEM, MDC95 and tempo reliability (section above)
+extractTrialTempo_2026();       % per-trial tempo for the current run
+reportSEMReliability_2026();    % SEM/MDC95/tempo table per shape
 ```
 
 On Windows, check `which join` resolves to `toolbox/matlab/strfun/join.m`
