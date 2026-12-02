@@ -35,15 +35,15 @@ Shape codes: 1 phi=0.4, 2 phi=0.8, 3 Ellipse, 4 Square, 5 Cursive.
 
 ## C. Primary result: between-visit reliability of beta (N=48)
 
-| ID | Shape | ICC(A,1) [95% CI] | Class (LB) | Zou N required (p0 0.75, power 0.80) | Source | Status |
+| ID | Shape | ICC(A,1) [95% CI] | Class (LB) | Zou N for a future study (p0 0.75, power 0.80; planning only, L11) | Source | Status |
 |---|---|---|---|---|---|---|
-| C1 | phi=0.8 | 0.878 [0.782, 0.932] | good | 41 (cleared at 48) | `icc_results_20261109_112131`, `icc_power_output.csv` | current |
+| C1 | phi=0.8 | 0.878 [0.782, 0.932] | good | 41 | `icc_results_20261109_112131`, `icc_power_output.csv` | current |
 | C2 | phi=0.4 | 0.850 [0.748, 0.913] | moderate (LB just under 0.75; do not round up) | 78 | same | current |
 | C3 | Square | 0.862 [0.765, 0.920] | good | 59 | same | current |
 | C4 | Ellipse | 0.791 [0.655, 0.877] | moderate | 620 | same | current |
 | C5 | Cursive | 0.385 [0.117, 0.601] | poor | none (ICC below p0) | same | current |
 
-- **C6** Only phi=0.8 clears its Zou N; phi=0.8 and Square have LB above 0.75. Report required N per shape, not one planned N. *current*
+- **C6** phi=0.8 and Square have LB above 0.75. Zou N computed from the final observed ICCs is observed (post hoc) power in another form (Pek et al. 2024; Hoenig & Heisey 2001), so report it per shape as planning information for future studies only, not as a verdict on whether this study was adequately sized (L11). *current (wording changed 2026-12-02, S14)*
 - **C7** Cursive is poor because the free-text content differs between visits, not because of N: within-visit ICC 0.82 / 0.81; without IDs 202 and 302 ICC 0.769 [0.618, 0.865] (post hoc, footnote only). Source `diagnoseShapeStability_2026(5)`, 2026-11-09. *current*
 - **C8** Required N is very sensitive to where the LB sits near 0.75 (pilot N=61 gave 34 / 41 / 65 for phi=0.4 / phi=0.8 / Ellipse). *current*
 - **C10** Model choice does not change the result: ICC(A,1) 0.850 / 0.878 / 0.791 / 0.862 / 0.385 and ICC(3,1) 0.849 / 0.889 / 0.788 / 0.866 / 0.384 (phi=0.4 / phi=0.8 / Ellipse / Square / Cursive), so the only gap above 0.005 is phi=0.8 (the visit-2 shift, F4). The registered ANCOVA and the Bayesian model give CATI slopes that agree to about 1e-5, and every CI spans 0 (I4, K4). Neither ICC form was registered; the pre-registrations named Pearson r (J14). Source `reliabilityModelCompare_20261124_221001.csv` from `src/functions/compareReliabilityModels_2026.m`, 2026-11-24. *current*
@@ -116,7 +116,7 @@ From `semReliability_N48_20261115_205624.csv` (`reportSEMReliability_2026`, `ext
 | I3 | M-EDL zeros | 18 of 48 exact zeros (401 and 402 added two), meaning unknown | questionnaire sheet | 2026-11-03 | **open** |
 | I4 | Registered mediation CATI_Total -> beta -> jerk (run 2026-11-22) | Indirect effect null in every shape (bootstrap CIs span 0, Holm p = 1); a-path 0.04 to 0.06 (phi=0.4, phi=0.8, Ellipse), Square 0.08, Cursive -0.09, all CIs spanning 0; the beta-jerk b-path is large on templated shapes (0.57 to 0.75) because both come from the same kinematics, not a trait effect. Agrees with I1 | `src/R/mediation_N48.R` | 2026-11-22 | current, registered (CATI subscale labels unverified, I2) |
 | I5 | Registered repeated-measures ANCOVA on beta, Shape x Visit with CATI_Total as covariate (run 2026-11-22) | No CATI effect (CATI p = .74, CATI x Shape p = .94, CATI x Visit p = .52). Shape x Visit p = .059 with 5 shapes, .087 with the 4 templated shapes as registered; only phi=0.8 shifts between visits (+0.017, Holm p = .049, as F4). Normality imperfect (Shapiro-Wilk p < .05 in 7 of 10 cells, residual excess kurtosis 2.2), but the registered skew-based transformation rule did not trigger | `src/R/regAncova_N48.R` | 2026-11-22 | current, registered |
-| I6 | ANCOVA sensitivity (registered exploratory plan and skew rule, run 2026-11-23) | M-EDL as covariate instead of CATI: main effect p = .18 (5 shapes) / .23 (4 templated), all M-EDL interactions p > .5, slopes negative on every shape with CIs spanning 0 (M-EDL has 18 exact zeros, I3). Log and square-root beta: CATI main effect p = .68 to .73, CATI interactions p > .5, Shape x Visit p = .058 to .064 (5 shapes) / .12 to .20 (4 templated). phi=0.8 visit shift Holm p = .049 raw, .051 with M-EDL, .057 log: borderline, do not call it significant. Cohen's f: CATI main effect 0.05, Shape x Visit 0.22, both far below the f = 0.5 used to plan N (L10) | `src/R/regAncova_N48.R` | 2026-11-23 | current, exploratory |
+| I6 | ANCOVA sensitivity (registered exploratory plan and skew rule, run 2026-11-23) | M-EDL as covariate instead of CATI: main effect p = .18 (5 shapes) / .23 (4 templated), all M-EDL interactions p > .5, slopes negative on every shape with CIs spanning 0 (M-EDL has 18 exact zeros, I3). Log and square-root beta: CATI main effect p = .68 to .73, CATI interactions p > .5, Shape x Visit p = .058 to .064 (5 shapes) / .12 to .20 (4 templated). phi=0.8 visit shift Holm p = .049 raw, .051 with M-EDL, .057 log: borderline, do not call it significant. Cohen's f: CATI main effect 0.05, Shape x Visit 0.22, both far below the f = 0.5 used to plan N (L10). Reading note (2026-12-02): do not write "the ANCOVA was underpowered"; power is a property of a test over repeated samples, not of one study (Pek et al. 2024). Report the CATI slope CIs, i.e. which effect sizes the data exclude | `src/R/regAncova_N48.R` | 2026-11-23 | current, exploratory |
 
 ## K. Variance decomposition of trial-level beta (N=48, supplementary)
 
@@ -166,6 +166,7 @@ Zou (2012) via `ICC.Sample.Size::calculateIccSampleSize(p, p0 = 0.75, k = 2, alp
 - **L8** Pilot ICC(3,1) (consistency) for comparison: 0.911 / 0.921 / 0.897 / 0.794 / 0.811 (`IRLS_ICC31_PilotData.csv`). *current, not used for N*
 - **L9** The pilot's hard-coded values in `powerAnalysisICC_2025.m` (e.g. phi=0.8 0.880) differ from its CSV in the third decimal; the Zou N above came from the CSV. *current (minor)*
 - **L10** N=48 reproduces from a fixed-effects ANCOVA power calculation (G*Power settings): f = 0.5, alpha .05, power .80, 3 numerator df, 4 groups, 1 covariate, denominator df 43, lambda 12 (actual power 0.802; G*Power 3.1.9.7, confirmed against the original G*Power output); with 20% dropout the recruitment target was 58. f = 0.5 is above Cohen's large effect (0.40); the same design needs N=73 at f = 0.40 and N=179 at f = 0.25. The pilot Zou N in L1 to L5 reproduces exactly; a pilot ICC of about 0.871 would have given N=48. Source `src/R/powerCalcN48.R`, 2026-11-23. *current*
+- **L11** Power and required N computed from an estimated effect (pilot ICC or ANCOVA f) are themselves highly uncertain: the distribution of calculated power spans .05 to 1 and determined N is long-tailed (Pek, Pitt & Wegener 2024, J Exp Psychol Gen 153:1139, doi 10.1037/xge0001273). L6 and C8 are an in-study demonstration: pilot-to-final required N moved 34 to 78, 827 to 59 and 65 to 620 on ICC shifts under 0.1. So N=48 is reported as a design fact (L10), not a guarantee of power, and the ICCs as estimates with CIs. *current (framing, approved 2026-12-02)*
 
 ## J. Release and repository items (open)
 
@@ -204,6 +205,7 @@ Zou (2012) via `ICC.Sample.Size::calculateIccSampleSize(p, p0 = 0.75, k = 2, alp
 | S11 | Ellipse trial count "2,829" (companion corpus) and "2,877" (companion draft) quoted as the study's count | A4 | Different cohort (2,829) and a stricter importer (2,877); the study's count is 2,879 |
 | S12 | Ellipse Bayesian pilot (10 Nov): variance shares 61% person [90% interval 50, 71] / 14% person x visit / 7% person x session / 18% trial; default priors, Stan sampling warnings, labelled a demonstration | K1 | Final brms run converged (0.62 / 0.13 / 0.07 / 0.17); same shares |
 | S13 | "N=48 was set by the students' preregistered Pearson design" (A6, 2026-11-01) | A6, L10 | No registration draft states 48; it reproduces from a student a-priori ANCOVA calculation (f = 0.5) |
+| S14 | "Only phi=0.8 clears its Zou N" and "41 (cleared at 48)" (C6, C1, 2026-11-09) | C6, C1, L11 | Zou N from the final ICCs is post hoc power, not a test of adequacy (Pek et al. 2024; changed 2026-12-02) |
 
 ## Conflicts found when this register was built
 
