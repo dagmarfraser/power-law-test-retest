@@ -15,6 +15,7 @@
 /src/*
 !/src/functions/
 !/src/R/
+!/src/runPaper_2026.m
 /src/functions/*
 !/src/functions/*.m
 !/src/functions/*.R
