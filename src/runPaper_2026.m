@@ -19,6 +19,7 @@ function manifest = runPaper_2026(options)
 % duration and message: data/processed/runPaper_manifest_<ts>.csv.
 % dryRun = true lists the steps without running anything.
 %
+% Lives in src/ (one level above src/functions, which holds only the functions it calls).
 % Run the LONG stages in the MATLAB console (or parfeval), not through the MCP.
 % USAGE: runPaper_2026();                                  % paper stage
 %        runPaper_2026(stages=["reliability" "paper"]);
@@ -28,7 +29,8 @@ arguments
     options.stages (1,:) string {mustBeMember(options.stages, ["core", "downstream", "reliability", "sensitivity", "checks", "R", "bayes", "cutoff", "paper", "all"])} = "paper"
     options.dryRun (1,1) logical = false
 end
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+srcDir = fileparts(mfilename('fullpath')); root = fileparts(srcDir);
+addpath(fullfile(srcDir, 'functions'));   % the hub lives in src/, the functions it calls in src/functions/
 proc = fullfile(root, 'data', 'processed');
 steps = { ...
     "core",        "runN48_2026 (all)",              @() runN48_2026('stage', 'all'); ...

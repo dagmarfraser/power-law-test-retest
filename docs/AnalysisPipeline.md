@@ -1601,7 +1601,8 @@ reportSEMReliability_2026();    % SEM/MDC95/tempo table per shape
 
 ### One entry point for the paper: `runPaper_2026` (2026-12-03)
 
-Every analysis behind the paper can be run from one hub, in stages, so no
+Every analysis behind the paper can be run from one hub (`src/runPaper_2026.m`,
+one level above `src/functions`, which holds only the functions it calls), in stages, so no
 reported number depends on remembering which script to call. It stops on the
 first error and writes `data/processed/runPaper_manifest_<ts>.csv` (step,
 status, seconds, message).
