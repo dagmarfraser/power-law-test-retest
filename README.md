@@ -27,7 +27,7 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 
 ## Requirements
 
-- MATLAB (developed on R2025a/b), with the Signal Processing Toolbox and the Statistics and Machine Learning Toolbox. The Parallel Computing Toolbox is optional and is used for the per-participant loop.
+- MATLAB (developed and run on R2025a to R2026a, on macOS and Windows), with the Signal Processing Toolbox and the Statistics and Machine Learning Toolbox. The Parallel Computing Toolbox is optional and is used for the per-participant loop.
 - R, with `ICC.Sample.Size`, for the Zou sample-size step, and with `lme4`, `lmerTest`, `brms`, `emmeans`, `lavaan`, `dplyr`, `tidyr`, `ggplot2` and `readxl` for the supplementary and registered analyses in `src/R` (brms uses `cmdstanr` if CmdStan is installed, otherwise `rstan`). `test_computeICC_matchesR` also needs `psych` and `irr`.
 - Python 3, standard library only, for the optional email-ingestion scripts.
 
