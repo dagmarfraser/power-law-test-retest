@@ -15,6 +15,8 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 
 - **Primary pipeline:** Savitzky-Golay differentiation (SG6) with IRLS robust regression of log speed on log curvature. Five comparator pipelines ({Butterworth, SG6} x {Linear, LMLS, IRLS}) run alongside it.
 - **Reliability:** ICC(A,1), absolute agreement, on visit means. ICC(3,1) is reported as a secondary measure. Reliability is classified from the 95% CI lower bound (Koo & Li 2016), never from the point estimate. The required N comes from Zou (2012), computed in R with `ICC.Sample.Size`. `src/R/powerCalcN48.R` reproduces the a-priori calculation behind N=48 (ANCOVA, f = 0.5, power .80) and the pilot-based Zou N per shape.
+- **Measurement error and tempo:** between-visit SEM and MDC95 in beta units with participant-resampled CIs, per-trial tempo, and tempo-adjusted reliability (`reportSEMReliability_2026`, `extractTrialTempo_2026`). Lin's CCC is given beside ICC(A,1) (`computeCCC`); for two visits each determines the other.
+- **Planning information:** Zou N and the expected CI width (Bonett 2002, `reportICCPrecision_2026`) are reported per shape for future studies, not as a test of this study's size.
 - **Benchmarks:** mean and peak velocity, acceleration and jerk, all from the same SG path.
 - **Data handling** (see `docs/AnalysisPipeline.md`):
   - Raw x,y are UIKit points at 5.209 per mm (`ipadPointsPerMm.m`).
@@ -32,6 +34,7 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 ## Layout
 
 ```
+src/runPaper_2026.m   hub: runs every analysis behind the paper, in stages
 src/functions/   analysis code (MATLAB), Zou step (R + shell), email ingestion (Python)
 src/R/           supplementary variance decomposition (lme4, brms), the registered ANCOVA and mediation, and the power calculation
 tests/           matlab.unittest tests; old_*.m are legacy ICC references used by one test
@@ -51,7 +54,18 @@ refreshDownstream_2026()            % stability, robustness, trait correlations,
 summariseKeyNumbers_2026()          % the headline numbers, written to data/processed/keyNumbers_*.txt
 ```
 
-All outputs are timestamped files in `data/processed/` and `figures/`. Every number quoted in the docs comes from one of these scripts, not from console work.
+The same steps, and every other analysis behind the paper, can be run from one hub, `src/runPaper_2026.m`. It runs in stages, stops on the first error and writes a manifest of what ran (`data/processed/runPaper_manifest_*.csv`):
+
+```matlab
+cd src
+runPaper_2026(stages="all", dryRun=true)             % list every step, run nothing
+runPaper_2026()                                      % "paper" stage: figures and tables (minutes)
+runPaper_2026(stages=["reliability" "sensitivity"])  % SEM/MDC95, precision, retest interval, device, leave-3-out
+```
+
+The stages are `core` (the `runN48_2026` run, long), `downstream`, `reliability`, `sensitivity`, `checks` (reads every raw file), `R`, `bayes` (very long), `cutoff` (long) and `paper`. The `paper` stage writes the visit-agreement and beta-against-tempo figures, the participant flow and trial counts, and the paper's tables (`makePaperTables_2026`, to `reports/paper/`).
+
+All outputs are timestamped files in `data/processed/`, `figures/` and `reports/`. Every number quoted in the docs comes from one of these scripts, not from console work.
 
 The supplementary variance decomposition (R) reads the SG6+IRLS handover CSV from `handover/` and the questionnaire full-scores sheet from `data/`, neither of which is in the repository, and writes to `reports/R/<timestamp>/`:
 
