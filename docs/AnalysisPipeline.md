@@ -1599,6 +1599,35 @@ extractTrialTempo_2026();       % per-trial tempo for the current run
 reportSEMReliability_2026();    % SEM/MDC95/tempo table per shape
 ```
 
+### One entry point for the paper: `runPaper_2026` (2026-12-03)
+
+Every analysis behind the paper can be run from one hub, in stages, so no
+reported number depends on remembering which script to call. It stops on the
+first error and writes `data/processed/runPaper_manifest_<ts>.csv` (step,
+status, seconds, message).
+
+```matlab
+runPaper_2026(stages="all", dryRun=true);        % list the steps, run nothing
+runPaper_2026();                                 % "paper" stage (minutes)
+runPaper_2026(stages=["reliability" "sensitivity"]);
+```
+
+Stages: `core` (runN48_2026, long), `downstream` (refreshDownstream_2026),
+`reliability`, `sensitivity`, `checks` (reads every raw file), `R`, `bayes`
+(very long), `cutoff` (long), `paper`. The `paper` stage holds the scripts
+added with the hub:
+
+| Script | Output |
+|---|---|
+| `plotVisitAgreement_2026` | visit 1 against visit 2 scatter and Bland-Altman per shape (`figures/visitAgreement_*`, `visitAgreement_*.csv`) |
+| `plotBetaVsTempo_2026` | participant mean beta against tempo, Spearman rho per templated shape (`figures/betaVsTempo_*`, `betaVsTempo_*.csv`) |
+| `reportDesignAndFlow_2026` | participant flow, trial counts per shape, example traces (Cursive not drawn by default: handwriting) |
+| `reportGroupDeltaAUC_2026` | published Cohen's d as ROC-AUC with CI (`groupDeltaAUC_*.csv`) |
+| `makePaperTables_2026` | Table 1, Table 2 and Table S1 (with Lin's CCC) joined from saved outputs; errors if the inputs are not from the same run |
+
+`countStrokesPerTrial_2026` (stage `checks`) counts pen-down strokes per trial
+on the analysis path and trials with `time_seconds` gaps over 20 ms.
+
 On Windows, check `which join` resolves to `toolbox/matlab/strfun/join.m`
 before step 6, or `rmpath` FieldTrip's `gpstuff/diag`. See the
 environment-hazard section above.
