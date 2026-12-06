@@ -8,14 +8,14 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 
 - 51 adults took part and 48 completed both visits. The 3 non-completers were replaced, and their partial data are analysed only descriptively (`analyseOrphanRuns_2026`).
 - There were 2 visits about a week apart, each with 3 sessions of about 50 trials (10 repetitions x 5 shapes).
-- The 5 shapes were traced templates with phi=0.4, phi=0.8, an ellipse and a square, plus cursive handwriting of a fixed phrase written without a template.
+- The 5 shapes were 4 traced templates indexed by angular frequency phi (Huh & Sejnowski 2015): phi=0.4, phi=0.8, an ellipse (phi=2) and a square (phi=4), plus cursive handwriting of a fixed phrase written without a template.
 - Data were recorded with an Apple Pencil on a 13" M4 iPad Pro at 240 Hz.
 
 ## Analysis in brief
 
 - **Primary pipeline:** Savitzky-Golay differentiation (SG6) with IRLS robust regression of log speed on log curvature. Five comparator pipelines ({Butterworth, SG6} x {Linear, LMLS, IRLS}) run alongside it.
 - **Reliability:** ICC(A,1), absolute agreement, on visit means. ICC(3,1) is reported as a secondary measure. Reliability is classified from the 95% CI lower bound (Koo & Li 2016), never from the point estimate. The required N comes from Zou (2012), computed in R with `ICC.Sample.Size`. `src/R/powerCalcN48.R` reproduces the a-priori calculation behind N=48 (ANCOVA, f = 0.5, power .80) and the pilot-based Zou N per shape.
-- **Measurement error and tempo:** between-visit SEM and MDC95 in beta units with participant-resampled CIs, per-trial tempo, and tempo-adjusted reliability (`reportSEMReliability_2026`, `extractTrialTempo_2026`). Lin's CCC is given beside ICC(A,1) (`computeCCC`); for two visits each determines the other.
+- **Measurement error and tempo:** between-visit SEM and MDC95 in beta units with participant-resampled CIs, per-trial tempo, and tempo-adjusted reliability (`reportSEMReliability_2026`, `extractTrialTempo_2026`). A second control adjusts beta only for each person's visit-to-visit change in tempo, keeping stable between-person tempo differences (`reportTempoDeviationControl_2026`). Lin's CCC is given beside ICC(A,1) (`computeCCC`); for two visits each determines the other.
 - **Planning information:** Zou N and the expected CI width (Bonett 2002, `reportICCPrecision_2026`) are reported per shape for future studies, not as a test of this study's size.
 - **Benchmarks:** mean and peak velocity, acceleration and jerk, all from the same SG path.
 - **Data handling** (see `docs/AnalysisPipeline.md`):
@@ -63,15 +63,16 @@ runPaper_2026()                                      % "paper" stage: figures an
 runPaper_2026(stages=["reliability" "sensitivity"])  % SEM/MDC95, precision, retest interval, device, leave-3-out
 ```
 
-The stages are `core` (the `runN48_2026` run, long), `downstream`, `reliability`, `sensitivity`, `checks` (reads every raw file), `R`, `bayes` (very long), `cutoff` (long) and `paper`. The `paper` stage writes the visit-agreement and beta-against-tempo figures, the participant flow and trial counts, and the paper's tables (`makePaperTables_2026`, to `reports/paper/`).
+The stages are `core` (the `runN48_2026` run, long), `downstream`, `reliability`, `sensitivity`, `checks` (reads every raw file), `R`, `bayes`, `cutoff` and `paper`. On an M4 Mac the whole hub takes about 30 minutes (the `cutoff` stage about 10; `bayes` reuses cached brms fits, and a first fit takes longer). After a run, `compareRunOutputs_2026(<start time>)` lists every number that changed against the previous outputs (`data/processed/runOutputDiff_*.csv`). The `paper` stage writes the visit-agreement and beta-against-tempo figures, the participant flow and trial counts, and the paper's tables (`makePaperTables_2026`, to `reports/paper/`).
 
 All outputs are timestamped files in `data/processed/`, `figures/` and `reports/`. Every number quoted in the docs comes from one of these scripts, not from console work.
 
-The supplementary variance decomposition (R) reads the SG6+IRLS handover CSV from `handover/` and the questionnaire full-scores sheet from `data/`, neither of which is in the repository, and writes to `reports/R/<timestamp>/`:
+The supplementary variance decomposition (R) reads the SG6+IRLS handover CSV from `handover/` and the questionnaire full-scores sheet from `data/`, neither of which is in the repository, and writes to `reports/R/<timestamp>/`. Run from the repository root with relative script paths: R mangles spaces in the script path, so a folder name with a space breaks scripts that locate themselves.
 
 ```
 Rscript src/R/mixedModel_N48.R                 # lme4 / lmerTest
-Rscript src/R/bayesMixedModel_N48.R            # brms; default the 4 templated shapes, or name shapes
+Rscript src/R/bayesMixedModel_N48.R phi04 phi08 ellipse      # brms, default sampler settings
+BRMS_ITER=6000 BRMS_WARMUP=2000 BRMS_TREEDEPTH=12 Rscript src/R/bayesMixedModel_N48.R square cursive   # these two need the longer run to converge
 Rscript src/R/varianceSupplementTable_N48.R <lmerRunDir> <shape>=<bayesRunDir> ...
 Rscript src/R/regAncova_N48.R                  # registered repeated-measures ANCOVA (mixed-model form)
 Rscript src/R/mediation_N48.R                  # registered mediation CATI -> beta -> jerk (lavaan)
