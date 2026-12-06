@@ -1406,7 +1406,12 @@ Spearman 0, one sign disagreement, so the choice barely matters here. CIs
 are about +/-0.3 wide: the earlier assumed r(CATI, beta) of 0.20 to 0.25 is
 neither supported nor excluded, and the a-path of the planned mediation (CATI
 to beta) is about 0, so there is nothing to mediate. M-EDL has 16 of 45 exact
-zeros of unknown meaning (being checked against the questionnaire source).
+zeros (18 of 48 at N=48). The M-EDL is MDS-UPDRS Part II, "Motor Aspects of
+Experiences of Daily Living" (Goetz et al. 2008): 13 self-report items on the
+past week (speech to freezing), each 0 Normal to 4 Severe, total 0 to 52, collected
+at visit 1. It was built for Parkinson's disease, so the zeros are a floor effect:
+healthy adults score Normal on every item. The scale is MDS copyright and is not
+in this repository.
 
 **Note on ad hoc numbers:** a few figures were first
 computed ad hoc from raw trial means; the scripted versions aggregate session
