@@ -21,8 +21,11 @@ function out = diagnoseShapeStability_2026(shapeType, rootDir, param, kMAD)
 %   param      outcome column (default 'Beta_SG6_IRLS')
 %   kMAD       robust threshold multiplier (default 5)
 %
-% Writes data/processed/stability_shapeDiagnostic_shape<s>_N<n>_<ts>.csv
-% (header verified). FAILS LOUDLY on missing columns/cells, fewer than 5
+% Writes (header verified, same <ts>) to data/processed/:
+%   stability_shapeDiagnostic_shape<s>_N<n>_<ts>.csv   per-participant change (3, 4)
+%   stability_varianceDecomp_N<n>_<ts>.csv             variance decomposition (1)
+%   stability_withinSessionCV_N<n>_<ts>.csv            within-session trial CV (2)
+% FAILS LOUDLY on missing columns/cells, fewer than 5
 % participants after removing movers, or an ICC/results run mismatch.
 
 if nargin < 2 || isempty(rootDir), rootDir = fileparts(fileparts(fileparts(mfilename('fullpath')))); end
@@ -50,6 +53,11 @@ cvT = table(splitapply(@(x) x(1), T.ShapeType, G), splitapply(cv, T.(param), G),
     'VariableNames', {'ShapeType','CV_param','CV_path','CV_duration'});
 CV = varfun(@(x) median(x,'omitnan'), cvT, 'InputVariables', {'CV_param','CV_path','CV_duration'}, 'GroupingVariables', 'ShapeType');
 CV.Properties.VariableNames = {'ShapeType','nSessions','MedianCV_param','MedianCV_path','MedianCV_duration'};
+CV.Parameter = repmat(string(param), height(CV), 1);
+CV.IQRLo_CV_param = splitapply(@(x) prctile(x,25), cvT.CV_param, findgroups(cvT.ShapeType));
+CV.IQRHi_CV_param = splitapply(@(x) prctile(x,75), cvT.CV_param, findgroups(cvT.ShapeType));
+CV = join(CV, unique(V(:,{'ShapeType','ShapeName'})), 'Keys', 'ShapeType');
+CV = CV(:, {'ShapeType','ShapeName','Parameter','nSessions','MedianCV_param','IQRLo_CV_param','IQRHi_CV_param','MedianCV_path','MedianCV_duration'});
 fprintf('Within-session trial-to-trial CV (median over sessions):\n'); disp(CV);
 
 % ---- 3. per-participant change and its link to execution metrics
@@ -78,13 +86,17 @@ for k = 1:height(fl), fprintf('  ID %d: d_param %6.3f, d_path %7.1f, d_lifts %5.
 fprintf('  others (median |d|): d_param %.3f, d_path %.1f, d_lifts %.1f\n', median(abs(ot.d_param)), median(abs(ot.d_PathLength_mm)), median(abs(ot.d_NumLifts)));
 
 ts = char(datetime('now','Format','yyyyMMdd_HHmmss'));
+V.Parameter = repmat(string(param), height(V), 1);
+fV  = fullfile(procDir, sprintf('stability_varianceDecomp_N%d_%s.csv', n, ts));    writeTableVerified(V, fV);
+fCV = fullfile(procDir, sprintf('stability_withinSessionCV_N%d_%s.csv', n, ts));   writeTableVerified(CV, fCV);
+fprintf('Wrote %s\nWrote %s\n', fV, fCV);
 f = fullfile(procDir, sprintf('stability_shapeDiagnostic_shape%d_N%d_%s.csv', shapeType, n, ts));
 writetable(D, f);
 fid = fopen(f,'r'); assert(fid > 0, 'diagnoseShapeStability_2026:writeFail', 'Cannot reopen %s', f);
 hdr = fgetl(fid); fclose(fid);
 assert(strcmp(hdr, strjoin(D.Properties.VariableNames, ',')), 'diagnoseShapeStability_2026:badHeader', 'Bad header in %s', f);
 fprintf('Wrote %s\n', f);
-out = struct('variance', V, 'withinSessionCV', CV, 'participants', D, 'iccAll', iAll, 'iccWithoutFlagged', iKeep, 'file', f);
+out = struct('variance', V, 'withinSessionCV', CV, 'participants', D, 'iccAll', iAll, 'iccWithoutFlagged', iKeep, 'file', f, 'fileVariance', fV, 'fileCV', fCV);
 end
 
 function f = latestFile(dirPath, pattern)
