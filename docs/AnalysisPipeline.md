@@ -220,7 +220,7 @@ reliability.
 
 ## Between-visit ICC: beta vs jerk, and where Cursive falls down
 
-**Take-home at N=48 (2026-11-03, unchanged by the 2026-11-09 finger-touch fix):** templated-shape beta is moderate to good and more reliable than jerk; free-text Cursive is poor because the stimulus differs between visits. Numbers below.
+**Take-home at N=48 (2026-11-03, unchanged by the 2026-11-09 finger-touch fix):** templated-shape beta is moderate to good and more reliable than jerk; Cursive is poor because the untemplated phrase ("my name is jo") is not reproduced the same way between visits: size, capitalisation and letter forms vary (Claims C7). Numbers below.
 
 **Final N=48 (refreshed 2026-11-09 from `icc_results_20261109_112131.csv`,
 `runN48_2026`, after the finger-touch fix; 2026-11-03 values differed by at most 0.009).** Classified by 95% CI lower bound (Koo & Li 2016),
@@ -238,7 +238,7 @@ Beta beats jerk clearly on the four templated shapes. **The Cursive "flip"
 has largely gone at N=48:** jerk is still nominally above beta (0.428 vs
 0.385) but both are poor and the CIs overlap almost entirely. Do not write
 that jerk is the more reliable Cursive measure; write that neither is
-reliable for free-text Cursive. The N=31 history below explains how the
+reliable for untemplated Cursive. The N=31 history below explains how the
 flip shrank (pen-lift fix, then more participants).
 
 **History: first real-data ICC run (N=31, 2026-07-16)**, from
@@ -341,9 +341,10 @@ in the absolute-vs-consistency gap and it does not.
 
 **Methods implication for anyone extending this protocol:** if
 beta-as-trait-marker for handwriting specifically is wanted later, a
-fixed repeated phrase (not free text) would let content-driven and
-motor-driven variance be told apart, which the current free-text design
-cannot do.
+templated phrase (traced at a fixed size and letter form) would let
+form-driven and motor-driven variance be told apart, which the current
+untemplated phrase cannot do. [Corrected 2026-12-06: the phrase was
+already fixed; what varied was size, case and letter form.]
 
 ## Pen lifts in Cursive: what the touch_index clock was hiding (2026-07-16)
 
@@ -1072,7 +1073,7 @@ agreement):**
 At N=31, phi=0.4 and phi=0.8 looked confirmatory-ready and Ellipse and
 Square looked like a recruitment target. With more data the ICCs came
 down and that reading did not hold (see the N=48 table above). Cursive cannot be fixed by
-adding participants given the current free-text task design.
+adding participants given the current untemplated task design.
 
 ## Figures (the deferred gap, now closed)
 
@@ -1367,15 +1368,15 @@ beta 0.13 vs 0.18 to 0.23 elsewhere, though duration CV is about 3x higher,
 everyone else), who also differ between visits by about 4 to 5 pen lifts per
 trial and by 133 mm and 473 mm of path length (others: median 0.5 lifts, 26 mm). [Old 9.73 scale; at 5.209 pt/mm these are 248, 884 and 49 mm.]
 **POST HOC DIAGNOSTIC, not a result:** ICC(A,1) is 0.350 [0.066, 0.582] with
-all 45 and 0.753 [0.589, 0.858] without those two. Because the task is
-free text, different path length and lift counts between visits are what
-different written content would produce, so this does not separate content
-from execution; the next step is to compare the raw V1 and V2 text for 202 and
+all 45 and 0.753 [0.589, 0.858] without those two. Because the phrase is
+written without a template, different path length and lift counts between visits are what
+a change in size, capitalisation or letter form would produce, so this does not separate form
+from execution; the next step is to compare the raw V1 and V2 writing for 202 and
 302. Spearman correlations between |change in beta| and |change in path / lifts
 / strokes / duration| across all participants are weak (0.13 to 0.18) because only
-two people drive it. The existing methods implication (a fixed repeated phrase)
+two people drive it. The existing methods implication (a templated phrase)
 still stands. An earlier remark that instructing participants to keep the
-pen down might fix it is not supported by the free-text design and is withdrawn.
+pen down might fix it is not supported by the untemplated design and is withdrawn.
 
 **Exploratory CATI_Total and M-EDL vs Beta/Jerk** (`analyseTraitKinematics_2026`;
 Spearman primary because M-EDL is zero-inflated and jerk skewed; bootstrap 95%

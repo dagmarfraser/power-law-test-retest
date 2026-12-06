@@ -8,7 +8,7 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 
 - 51 adults took part and 48 completed both visits. The 3 non-completers were replaced, and their partial data are analysed only descriptively (`analyseOrphanRuns_2026`).
 - There were 2 visits about a week apart, each with 3 sessions of about 50 trials (10 repetitions x 5 shapes).
-- The 5 shapes were traced templates with phi=0.4, phi=0.8, an ellipse and a square, plus free-text cursive handwriting.
+- The 5 shapes were traced templates with phi=0.4, phi=0.8, an ellipse and a square, plus cursive handwriting of a fixed phrase written without a template.
 - Data were recorded with an Apple Pencil on a 13" M4 iPad Pro at 240 Hz.
 
 ## Analysis in brief

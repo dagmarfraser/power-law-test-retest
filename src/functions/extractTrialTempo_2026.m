@@ -4,7 +4,7 @@ function out = extractTrialTempo_2026(options)
 % Tempo = estimateTempoF0 (the companion simulation project's orbital-frequency estimator) on
 % exactly the samples runAnalysis_2026 analyses: Pencil only
 % (pencilSamplesOnly), 50-sample edge clip, t = touch_index/240.
-% Cursive (ShapeType 5) is free text with no repeating orbit, so its tempo is
+% Cursive (ShapeType 5) is an untemplated handwritten phrase with no repeating orbit, so its tempo is
 % NaN BY DESIGN (column TempoDefined = false), never estimated.
 %
 % Rows are keyed to the run (ParticipantID, Session, TrialNum); the session
