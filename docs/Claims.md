@@ -8,7 +8,7 @@
 
 **Final run (all current values unless stated):** `trial_level_results_20261109_112129` and `icc_results_20261109_112131` (N=48, 5.209 points/mm, Pencil samples only), downstream refreshed by `refreshDownstream_2026`, headline numbers in `keyNumbers_20261109_120558.txt` (`summariseKeyNumbers_2026`). Primary measure: Beta_SG6_IRLS, between-visit ICC(A,1), class from the 95% CI lower bound (Koo & Li 2016).
 
-Shape codes: 1 phi=0.4, 2 phi=0.8, 3 Ellipse, 4 Square, 5 Cursive.
+Shape codes: 1 phi=0.4, 2 phi=0.8, 3 Ellipse (phi=2), 4 Square (phi=4), 5 Cursive (phi is the Huh & Sejnowski angular frequency).
 
 ## A. Sample and design
 
@@ -115,12 +115,12 @@ From `semReliability_N48_20261115_205624.csv` (`reportSEMReliability_2026`, `ext
 
 | ID | Claim | Value | Source | Date | Status |
 |---|---|---|---|---|---|
-| I1 | CATI_Total and M-EDL vs beta and jerk | 1 of 20 Spearman CIs excludes 0, only just (M-EDL vs Cursive beta -0.27 [-0.52, -0.00]); about 1 expected by chance. CATI about 0 throughout; M-EDL vs beta consistently negative (-0.10 to -0.28) | `exploratory_traitKinematics_N48_20261109_113543.csv` | 2026-11-09 | current, exploratory |
+| I1 | CATI_Total and M-EDL (MDS-UPDRS Part II) vs beta and jerk | 1 of 20 Spearman CIs excludes 0, only just (M-EDL vs Cursive beta -0.27 [-0.52, -0.00]); about 1 expected by chance. CATI about 0 throughout; M-EDL vs beta consistently negative (-0.10 to -0.28) | `exploratory_traitKinematics_N48_20261109_113543.csv` | 2026-11-09 | current, exploratory |
 | I2 | CATI subscale labels | Assumed published English et al. 2021 order; `LABELS_VERIFIED = false`. 2026-11-22: Harvey Neal's sheet (`data/CATI and M-EDL scores anonymised_fullScores.xlsx`, values identical) labels the columns in the same order as Social Interactions, Communication, Social Camouflage, Self-Regulatory Behaviours, Cognitive Inflexibility, Sensory Sensitivity | `mergeQuestionnaires_2026` | 2026-10-08 | **open** (ask Harvey whether the headers came from the scoring sheet) |
-| I3 | M-EDL zeros | 18 of 48 exact zeros (401 and 402 added two), meaning unknown | questionnaire sheet | 2026-11-03 | **open** |
+| I3 | M-EDL zeros | 18 of 48 exact zeros (401 and 402 added two) are a floor effect, not missing data. The M-EDL is MDS-UPDRS Part II, Motor Aspects of Experiences of Daily Living (Goetz et al. 2008, Movement Disorders): 13 self-report items on the past week (2.1 Speech to 2.13 Freezing), each 0 Normal to 4 Severe, total 0 to 52, given at visit 1; healthy adults score Normal on every item | study questionnaire pack, Version 2 (MDS copyright, not in the repo) | 2026-12-06 | resolved (Dagmar, 2026-12-06) |
 | I4 | Registered mediation CATI_Total -> beta -> jerk (run 2026-11-22) | Indirect effect null in every shape (bootstrap CIs span 0, Holm p = 1); a-path 0.04 to 0.06 (phi=0.4, phi=0.8, Ellipse), Square 0.08, Cursive -0.09, all CIs spanning 0; the beta-jerk b-path is large on templated shapes (0.57 to 0.75) because both come from the same kinematics, not a trait effect. Agrees with I1 | `src/R/mediation_N48.R` | 2026-11-22 | current, registered (CATI subscale labels unverified, I2) |
 | I5 | Registered repeated-measures ANCOVA on beta, Shape x Visit with CATI_Total as covariate (run 2026-11-22) | No CATI effect (CATI p = .74, CATI x Shape p = .94, CATI x Visit p = .52). Shape x Visit p = .059 with 5 shapes, .087 with the 4 templated shapes as registered; only phi=0.8 shifts between visits (+0.017, Holm p = .049, as F4). Normality imperfect (Shapiro-Wilk p < .05 in 7 of 10 cells, residual excess kurtosis 2.2), but the registered skew-based transformation rule did not trigger | `src/R/regAncova_N48.R` | 2026-11-22 | current, registered |
-| I6 | ANCOVA sensitivity (registered exploratory plan and skew rule, run 2026-11-23) | M-EDL as covariate instead of CATI: main effect p = .18 (5 shapes) / .23 (4 templated), all M-EDL interactions p > .5, slopes negative on every shape with CIs spanning 0 (M-EDL has 18 exact zeros, I3). Log and square-root beta: CATI main effect p = .68 to .73, CATI interactions p > .5, Shape x Visit p = .058 to .064 (5 shapes) / .12 to .20 (4 templated). phi=0.8 visit shift Holm p = .049 raw, .051 with M-EDL, .057 log: borderline, do not call it significant. Cohen's f: CATI main effect 0.05, Shape x Visit 0.22, both far below the f = 0.5 used to plan N (L10). Reading note (2026-12-02): do not write "the ANCOVA was underpowered"; power is a property of a test over repeated samples, not of one study (Pek et al. 2024). Report the CATI slope CIs, i.e. which effect sizes the data exclude | `src/R/regAncova_N48.R` (output folder not recorded, unlike I4/I5) | 2026-11-23 | current, exploratory; name the output folder |
+| I6 | ANCOVA sensitivity (registered exploratory plan and skew rule, run 2026-11-23) | M-EDL (MDS-UPDRS Part II) as covariate instead of CATI: main effect p = .18 (5 shapes) / .23 (4 templated), all M-EDL interactions p > .5, slopes negative on every shape with CIs spanning 0 (M-EDL has 18 exact zeros, I3). Log and square-root beta: CATI main effect p = .68 to .73, CATI interactions p > .5, Shape x Visit p = .058 to .064 (5 shapes) / .12 to .20 (4 templated). phi=0.8 visit shift Holm p = .049 raw, .051 with M-EDL, .057 log: borderline, do not call it significant. Cohen's f: CATI main effect 0.05, Shape x Visit 0.22, both far below the f = 0.5 used to plan N (L10). Reading note (2026-12-02): do not write "the ANCOVA was underpowered"; power is a property of a test over repeated samples, not of one study (Pek et al. 2024). Report the CATI slope CIs, i.e. which effect sizes the data exclude | `src/R/regAncova_N48.R` (output folder not recorded, unlike I4/I5) | 2026-11-23 | current, exploratory; name the output folder |
 
 ## K. Variance decomposition of trial-level beta (N=48, supplementary)
 
@@ -177,7 +177,7 @@ Zou (2012) via `ICC.Sample.Size::calculateIccSampleSize(p, p0 = 0.75, k = 2, alp
 
 | ID | Item | Status |
 |---|---|---|
-| J1 | Data release staged (current run only, session times as day offsets, MD5 manifest) but NOT published; blocked on consent wording, CATI subscale order (I2) and M-EDL zeros (I3) | open |
+| J1 | Data release staged (current run only, session times as day offsets, MD5 manifest) but NOT published; blocked on consent wording and CATI subscale order (I2); M-EDL zeros resolved (I3) | open |
 | J2 | Data DOI (Zenodo or OSF) and README link | open |
 | J3 | `CITATION.cff` authors: Fraser (first), Azizi, Neal (middle two alphabetical for now), Cook (last), set 2026-11-22, all four with ORCID | current |
 | J4 | Trim `docs/AnalysisPipeline.md` for a public audience (it refers to internal notes) | open |
