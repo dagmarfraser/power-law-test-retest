@@ -35,7 +35,7 @@ assert(height(R) == height(Tt) && isequal(R{:, key}, Tt{:, key}) && isequal(R.Sh
     'plotBetaVsTempo:mismatch', 'Tempo file %s does not match run %s trial-for-trial.', tempoFile, trialFile);
 R.Tempo_Hz = Tt.Tempo_Hz; param = char(options.param);
 names = ["phi=0.4", "phi=0.8", "Ellipse", "Square"]; col = lines(4); rows = cell(4, 1);
-rng(options.seed);
+rng(options.seed, 'twister');   % generator pinned 2026-12-06: plain rng(seed) kept whatever type the session had
 fig = figure('Visible', 'off', 'Position', [100 100 760 560]); ax = axes(fig); hold(ax, 'on');
 for s = 1:4
     Rs = R(R.ShapeType == s, :);

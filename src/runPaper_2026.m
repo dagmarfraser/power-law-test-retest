@@ -6,7 +6,7 @@ function manifest = runPaper_2026(options)
 %
 %   core         runN48_2026('stage','all'): trials, ICC, Zou N, N45 vs N48, TOST, corridor   (LONG)
 %   downstream   refreshDownstream_2026: questionnaires, traits, stability, Cursive, pipeline grid, theory, figures
-%   reliability  tempo (only if missing for this run), SEM/MDC95, MDC thresholds, Bonett precision, ICC against sessions per visit, key numbers
+%   reliability  tempo (only if missing for this run), SEM/MDC95, tempo-deviation control, MDC thresholds, Bonett precision, ICC against sessions per visit, key numbers
 %   sensitivity  retest interval, session/device/iPadOS, leave-3-out on baseline_N45, non-completers
 %   checks       Ellipse count reconciliation, spatial jumps, strokes per trial, sampling regularity (reads all raw files)
 %   R            registered ANCOVA, mediation, mixed model, a-priori power (Rscript from the repo root)
@@ -37,6 +37,7 @@ steps = { ...
     "downstream",  "refreshDownstream_2026",         @() refreshDownstream_2026(); ...
     "reliability", "extractTrialTempo_2026 (if missing)", @() tempoIfMissing(proc); ...
     "reliability", "reportSEMReliability_2026",      @() reportSEMReliability_2026(); ...
+    "reliability", "reportTempoDeviationControl_2026", @() reportTempoDeviationControl_2026(); ...
     "reliability", "compareMDCThresholds_2026",      @() compareMDCThresholds_2026(); ...
     "reliability", "reportICCPrecision_2026",        @() reportICCPrecision_2026(); ...
     "reliability", "reportReliabilityVsSessions_2026", @() reportReliabilityVsSessions_2026(); ...
@@ -53,8 +54,9 @@ steps = { ...
     "R",           "src/R/regAncova_N48.R",          @() rscript(root, 'regAncova_N48.R'); ...
     "R",           "src/R/mediation_N48.R",          @() rscript(root, 'mediation_N48.R'); ...
     "R",           "src/R/mixedModel_N48.R",         @() rscript(root, 'mixedModel_N48.R'); ...
-    "bayes",       "src/R/bayesMixedModel_N48.R",    @() rscript(root, 'bayesMixedModel_N48.R'); ...
-    "bayes",       "src/R/varianceSupplementTable_N48.R", @() rscript(root, 'varianceSupplementTable_N48.R'); ...
+    "bayes",       "src/R/bayesMixedModel_N48.R (phi=0.4, phi=0.8, Ellipse; 2000 iter)", @() rscript(root, 'bayesMixedModel_N48.R', 'phi04 phi08 ellipse'); ...
+    "bayes",       "src/R/bayesMixedModel_N48.R (Square, Cursive; 6000 iter, treedepth 12)", @() rscript(root, 'bayesMixedModel_N48.R', 'square cursive', 'BRMS_ITER=6000 BRMS_WARMUP=2000 BRMS_TREEDEPTH=12'); ...
+    "bayes",       "src/R/varianceSupplementTable_N48.R (newest run per shape)", @() rscript(root, 'varianceSupplementTable_N48.R', supplementArgs(root)); ...
     "bayes",       "compareReliabilityModels_2026",  @() compareReliabilityModels_2026(root); ...
     "cutoff",      "iccVsCutoff_2026 (all participants)", @() iccVsCutoff_2026(); ...
     "paper",       "plotVisitAgreement_2026",        @() plotVisitAgreement_2026(); ...
@@ -96,13 +98,37 @@ else
 end
 end
 
-function rscript(root, name)
+function a = supplementArgs(root)
+% <lmerRunDir> <shape>=<bayesRunDir> ...: newest mixedModel run and, per shape, the newest Bayesian
+% run whose diagnostics hold that shape (Square and Cursive come from the long run). The R script
+% itself fails loud if a shape's main model did not converge.
+rd = fullfile(root, 'reports', 'R');
+M = dir(fullfile(rd, 'mixedModel_N48_2*')); assert(~isempty(M), 'runPaper:noLmer', 'No mixedModel_N48 run in %s', rd);
+[~, k] = max([M.datenum]); a = "reports/R/" + M(k).name;
+B = dir(fullfile(rd, 'bayesMixedModel_N48_2*')); [~, o] = sort([B.datenum], 'descend'); B = B(o);
+for s = ["phi=0.4", "phi=0.8", "Ellipse", "Square", "Cursive"]
+    hit = "";
+    for b = 1:numel(B)
+        f = fullfile(rd, B(b).name, 'bayes_diagnostics_N48.csv');
+        if isfile(f) && any(readtable(f, 'TextType', 'string').Shape == s), hit = string(B(b).name); break; end
+    end
+    assert(hit ~= "", 'runPaper:noBayes', 'No Bayesian run holds shape %s', s);
+    a = a + " " + s + "=reports/R/" + hit;
+end
+a = char(a);
+end
+
+function rscript(root, name, args, env)
 % Run one src/R script from the repo root; error on a missing Rscript or a non-zero exit.
+% args: text appended to the command line; env: VAR=value pairs set for this call only.
+if nargin < 3, args = ''; end
+if nargin < 4, env = ''; end
 [st, ~] = system('which Rscript 2>/dev/null || where Rscript 2>nul');
 assert(st == 0, 'runPaper:noRscript', 'Rscript not found on PATH: the R stages cannot run on this machine.');
 f = fullfile(root, 'src', 'R', name);
 assert(isfile(f), 'runPaper:noRFile', 'Missing %s', f);
 here = cd(root); back = onCleanup(@() cd(here));
-[st, txt] = system(sprintf('Rscript "%s" 2>&1', f)); disp(txt);
+% Relative path: R turns spaces in --file= into "~+~", which breaks scripts that locate themselves ("MSc Analysis").
+[st, txt] = system(strtrim(sprintf('%s Rscript "src/R/%s" %s 2>&1', env, name, args))); disp(txt);
 assert(st == 0, 'runPaper:RFailed', '%s exited with status %d (output above).', name, st);
 end

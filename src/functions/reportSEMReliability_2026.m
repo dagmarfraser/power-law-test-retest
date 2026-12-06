@@ -53,7 +53,7 @@ R.BetaDev = cellDev(R, param); R.LogTempoDev = cellDev(R, 'LogTempo');
 
 [ids, XB, sT] = buildVisitMatrices_2026(R, param);
 assert(size(XB{1}, 2) == 2, 'reportSEM:needTwoVisits', 'Expected 2 visits, got %d.', size(XB{1}, 2));
-n = numel(ids); rng(options.seed); boot = randi(n, n, options.nBoot);
+n = numel(ids); rng(options.seed, 'threefry'); boot = randi(n, n, options.nBoot);   % generator pinned 2026-12-06: plain rng(seed) kept whatever type the session had
 shapeNames = ["phi=0.4", "phi=0.8", "Ellipse", "Square", "Cursive"];
 rows = cell(numel(sT), 1);
 for s = 1:numel(sT)

@@ -72,7 +72,7 @@ for id = options.emlIDs
 end
 
 %% 3. ICC with and without changers
-names = ["phi=0.4", "phi=0.8", "Ellipse", "Square", "Cursive"]; rng(options.seed);
+names = ["phi=0.4", "phi=0.8", "Ellipse", "Square", "Cursive"]; rng(options.seed, 'twister');   % generator pinned 2026-12-06: plain rng(seed) kept whatever type the session had
 os = P.OSGroup; any_ = P.AnyChange; k = sum(any_); rows = {};
 for s = 1:numel(sT)
     x = X{s}; dl = x(:,2) - x(:,1);
