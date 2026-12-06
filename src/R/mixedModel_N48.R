@@ -56,7 +56,7 @@ for (tag in names(SHAPES)) {
   varRows[[tag]] <- data.frame(Shape = shape, nTrials = nrow(dd), t(round(v / sum(v), 4)),
     RelVisitMean = round(v[["person"]] / (v[["person"]] + v[["personVisit"]] +
                          v[["personSession"]] / 3 + v[["trial"]] / nT), 4),
-    Note = ifelse(shape == "Cursive", "free text differs between visits (Claims C7)", ""))
+    Note = ifelse(shape == "Cursive", "untemplated phrase varies between visits (Claims C7)", ""))
 
   for (nm in c("main", "interaction")) {
     cf <- as.data.frame(coef(summary(if (nm == "main") m_main else m_int)))

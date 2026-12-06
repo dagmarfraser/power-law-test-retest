@@ -8,7 +8,7 @@
 # F tests with Satterthwaite df (lmerTest). No sphericity correction is needed because
 # the covariance is modelled, not assumed.
 # Primary: all 5 shapes. Sensitivity: 4 templated shapes (Cursive dropped; the registration
-# says "four levels", and Cursive is the free-text condition, Claims C7).
+# says "four levels", and Cursive is the untemplated fixed-phrase condition, Claims C7).
 # Normality (her plan): histograms, Kolmogorov-Smirnov, Shapiro-Wilk, skew and kurtosis.
 # Transformation rule, fixed in this script before any run: analyse RAW beta as primary
 # (ICC work is on raw beta). If skew of the primary model residuals is > +0.5 repeat with
