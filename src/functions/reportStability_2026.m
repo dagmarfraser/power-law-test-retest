@@ -16,7 +16,7 @@ function out = reportStability_2026(rootDir, param)
 % n is taken from the data; nothing assumes a participant count.
 %
 % INPUTS (both optional)
-%   rootDir  Analysis_2026 folder (default: derived from this file's location)
+%   rootDir  Analysis_2026 folder or cohort name ("cohort2026" default, "cohort2025" 2025 cohort; via cohortConfig)
 %   param    outcome column (default 'Beta_SG6_IRLS')
 %
 % Writes three timestamped, header-verified CSVs to data/processed/:
@@ -28,9 +28,9 @@ function out = reportStability_2026(rootDir, param)
 % participant x visit x shape cell is missing, or if there are not exactly
 % two visits.
 
-if nargin < 1 || isempty(rootDir), rootDir = fileparts(fileparts(fileparts(mfilename('fullpath')))); end
+if nargin < 1, rootDir = ""; end
 if nargin < 2 || isempty(param),   param   = 'Beta_SG6_IRLS'; end
-procDir = fullfile(rootDir,'data','processed');
+procDir = cohortConfig(rootDir).proc;
 tlFile  = latestFile(procDir,'trial_level_results_*.csv');
 iccFile = latestFile(procDir,'icc_results_*.csv');
 T = readtable(tlFile,  'VariableNamingRule','preserve');

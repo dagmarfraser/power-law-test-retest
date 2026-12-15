@@ -27,6 +27,7 @@ function iccResults = runICC_2026(options)
 %   Returns iccResults table
 
 arguments
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.dataFile string = ""
     options.verbose logical = true
 end
@@ -35,9 +36,9 @@ fprintf('=== ICC Test-Retest Analysis 2026 (consistency + absolute agreement) ==
 fprintf('Started: %s\n\n', datestr(now));
 
 %% Load data
-scriptDir = fileparts(mfilename('fullpath'));
-projectRoot = fileparts(fileparts(scriptDir));  % src/functions -> src -> root
-processedPath = fullfile(projectRoot, 'data', 'processed');
+C = cohortConfig(options.cohort);
+processedPath = C.proc;
+fprintf('Cohort: %s\n', C.name);
 
 if options.dataFile == ""
     matFiles = dir(fullfile(processedPath, 'trial_level_results_2*.mat'));

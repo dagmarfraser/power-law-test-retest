@@ -73,6 +73,7 @@ function [iccTable, validityTable] = iccVsCutoff_2026(options)
 % See docs/AnalysisPipeline.md ("Filter cutoff sweep").
 
 arguments
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.participantIDs = "all"
     options.cutoffs (1,:) double {mustBePositive} = [0.07 0.5 1 1.5 2.5 4 7 10 20]
     options.filterOrder (1,1) double {mustBeInteger, mustBePositive} = 4
@@ -85,10 +86,10 @@ arguments
 end
 
 scriptDir = fileparts(mfilename('fullpath'));
-projectRoot = fileparts(fileparts(scriptDir));
-rawPath = fullfile(projectRoot, 'data', 'raw', 'automatic');
-processedPath = fullfile(projectRoot, 'data', 'processed');
-figuresPath = fullfile(projectRoot, 'figures');
+Co = cohortConfig(options.cohort); projectRoot = Co.root;
+rawPath = Co.raw;
+processedPath = Co.proc;
+figuresPath = Co.fig;
 
 fs = 240;
 pxPerMm = ipadPointsPerMm();   % UIKit points/mm, see ipadPointsPerMm.m
@@ -144,7 +145,7 @@ else
     end
 end
 D = vertcat(out{:});
-fprintf('Computed %d trial x cutoff betas in %.1f s\n', height(D)*numel(cutoffs), toc(t0));
+fprintf('Computed %d trial x cutoff betas in %.1f s; %d NaN (no fit or non-finite fit)\n', height(D)*numel(cutoffs), toc(t0), sum(isnan(D.Beta(:))));
 
 % ---- ICC per shape per cutoff ----
 rows = {};
@@ -282,8 +283,16 @@ for k = 1:numel(enh)
 
         b = nan(1, nC);
         for c = 1:nC
-            b(c) = betaAtCutoff(x, y, sid, cfg.cutoffs(c), cfg.order, ...
-                cfg.zeroLag, cfg.regressType, cfg.fs);
+            try
+                b(c) = betaAtCutoff(x, y, sid, cfg.cutoffs(c), cfg.order, ...
+                    cfg.zeroLag, cfg.regressType, cfg.fs);
+            catch err
+                % Non-finite model output inside the robust fit = non-converged: NaN, counted below
+                % (added 2026-12-15, first met in cohort2025; any other error still stops the run).
+                if ~strcmp(err.identifier, 'stats:nlinfit:NonFiniteFunOutput'), rethrow(err); end
+                b(c) = NaN;
+                warning('iccVsCutoff:nonFiniteFit', 'ID%d trial %d cutoff %g Hz: non-finite fit, beta NaN.', pID, tr, cfg.cutoffs(c));
+            end
         end
         pid(end+1,1) = pID; %#ok<AGROW>
         vis(end+1,1) = thisVisit; %#ok<AGROW>

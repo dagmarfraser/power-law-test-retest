@@ -14,6 +14,7 @@
 # The registration's H2 (t-test of questionnaire scores across time points) is NOT run: the data hold
 # one CATI/M-EDL score per participant, so there is no T2 questionnaire to compare.
 # Run from the repo root or src/:  Rscript src/R/mediation_N48.R
+# 2025 cohort (N=61, exploratory): COHORT=cohort2025 Rscript src/R/mediation_N48.R
 
 suppressPackageStartupMessages({ library(lavaan); library(dplyr) })
 scriptDir <- local({
@@ -32,8 +33,8 @@ NBOOT <- 5000
 
 root <- findRepoRoot(scriptDir)
 d    <- loadHandoverWithScores(root)
-od   <- makeOutDir(root, "mediation_N48")
-if (!"MeanJerk_SG" %in% names(d)) stop("MeanJerk_SG missing from handover CSV")
+od   <- makeOutDir(root, "mediation")
+if (!"MeanJerk_SG" %in% names(d)) stop("MeanJerk_SG missing from the trial data")
 
 model <- "
   M ~ a*X
@@ -50,7 +51,7 @@ for (spec in c("raw_jerk", "log_jerk")) {
       group_by(ParticipantID) |>
       summarise(X = first(CATI_Total), M = mean(Beta_SG6_IRLS, na.rm = TRUE),
                 Y = mean(MeanJerk_SG, na.rm = TRUE), .groups = "drop")
-    if (nrow(pp) != 48 || anyNA(pp)) stop(sprintf("%s: %d participants, NA present: %s", shape, nrow(pp), anyNA(pp)))
+    if (nrow(pp) != CO$nExpected || anyNA(pp)) stop(sprintf("%s: %d participants, NA present: %s", shape, nrow(pp), anyNA(pp)))
     if (spec == "log_jerk") { if (any(pp$Y <= 0)) stop("jerk <= 0, cannot log"); pp$Y <- log(pp$Y) }
     pp[c("X", "M", "Y")] <- lapply(pp[c("X", "M", "Y")], z)
     fit <- sem(model, data = pp, se = "bootstrap", bootstrap = NBOOT)

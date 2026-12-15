@@ -1,4 +1,4 @@
-function out = mergeQuestionnaires_2026(rootDir)
+function out = mergeQuestionnaires_2026(cohort)
 % mergeQuestionnaires_2026 - Join CATI / M-EDL scores to per-participant kinematics
 %
 % Reads data/CATI and M-EDL scores anonymised.xlsx and the newest
@@ -20,6 +20,11 @@ function out = mergeQuestionnaires_2026(rootDir)
 % outside 7-35, missing outcome columns, or an incomplete participant x
 % visit x shape grid.
 %
+% cohort: "cohort2026" (default; the project root folder is also accepted) or
+% "cohort2025" (2025 cohort). Sheet, folders and sheet format come from cohortConfig.
+% cohort2025's sheet holds totals only: just 'Participant ID', 'CATI Total' and
+% 'MEDL Total' are read (its old beta columns are ignored); no subscale checks.
+%
 % CATI subscale labels are the published English et al. (2021) order and are
 % UNVERIFIED against the students' scoring: set LABELS_VERIFIED = true only
 % once confirmed. While false, a warning is raised and the sidecar says so.
@@ -30,14 +35,18 @@ subLabels  = {'SocialInteractions','Communication','SocialCamouflage', ...
 shapeNames = {'phi04','phi08','Ellipse','Square','Cursive'};
 outcomes   = struct('prefix', {'Beta','Jerk'}, 'col', {'Beta_SG6_IRLS','MeanJerk_SG'});
 
-if nargin < 1, rootDir = fileparts(fileparts(fileparts(mfilename('fullpath')))); end
-procDir = fullfile(rootDir,'data','processed');
-xlsx    = fullfile(rootDir,'data','CATI and M-EDL scores anonymised.xlsx');
+if nargin < 1, cohort = ""; end
+Co = cohortConfig(cohort);
+procDir = Co.proc;
+xlsx    = Co.questionnaireFile;
 assert(isfile(xlsx), 'mergeQuestionnaires_2026:noSheet', 'Missing %s', xlsx);
 tl = dir(fullfile(procDir,'trial_level_results_*.csv'));
 assert(~isempty(tl), 'mergeQuestionnaires_2026:noTrials', 'No trial_level_results_*.csv in %s', procDir);
 [~,k] = max([tl.datenum]); tlFile = fullfile(tl(k).folder, tl(k).name);
 
+if Co.questionnaireFormat == "totals"
+    Q = readTotalsSheet(xlsx);
+else
 % ---- questionnaire sheet: rows 1-2 are headers, ID in col 9, 7 CATI cols, M-EDL col 8
 C = readcell(xlsx,'Sheet','Sheet1'); D = C(3:end,:);
 isNum = cellfun(@(v) isnumeric(v) && isscalar(v) && ~isnan(v), D);
@@ -52,6 +61,7 @@ sub = Q{:,3:8};
 bad = Q.CATI_Total ~= sum(sub,2);
 assert(~any(bad), 'mergeQuestionnaires_2026:totalMismatch', 'CATI total != subscale sum for ID(s): %s', mat2str(Q.ParticipantID(bad)'));
 assert(all(sub(:) >= 7 & sub(:) <= 35), 'mergeQuestionnaires_2026:subRange', 'CATI subscale outside 7-35');
+end
 
 % ---- trial data -> participant x visit x shape outcomes (confirmatory pipeline)
 T = readtable(tlFile, 'VariableNamingRule', 'preserve');
@@ -93,12 +103,24 @@ fprintf(fid, ['# questionnaires_CATI_MEDL_N%d_%s\n\nSource sheet: %s\nTrial data
     'M-EDL: %d of %d scores are exactly 0; meaning of 0 (genuine vs not recorded) unconfirmed.\n'], ...
     n, ts, xlsx, tlFile, outcomes(1).col, outcomes(2).col, mat2str(LABELS_VERIFIED), sum(Q.M_EDL==0), n);
 fclose(fid);
-if ~LABELS_VERIFIED
+if ~LABELS_VERIFIED && Co.questionnaireFormat == "subscales"
     warning('mergeQuestionnaires_2026:labelsUnverified', ...
         'CATI subscale labels are ASSUMED (published order), not verified with the students.');
 end
 fprintf('Wrote %d participants:\n  %s\n  %s\n  %s\n', n, fQ, fM, fR);
 out = struct('questionnaires', Q, 'merged', Merged, 'files', {{fQ, fM, fR}});
+end
+
+function Q = readTotalsSheet(xlsx)
+% Totals-only sheet (cohort2025): read ONLY the ID and the two totals by name; nothing else leaves the sheet.
+T = readtable(xlsx, 'Sheet', 'Sheet1', 'VariableNamingRule', 'preserve');
+need = {'Participant ID', 'CATI Total', 'MEDL Total'};
+assert(all(ismember(need, T.Properties.VariableNames)), 'mergeQuestionnaires_2026:badSheet', ...
+    'Sheet lacks column(s): %s', strjoin(setdiff(need, T.Properties.VariableNames), ', '));
+Q = T(:, need); Q.Properties.VariableNames = {'ParticipantID', 'CATI_Total', 'M_EDL'};
+assert(all(isfinite(Q{:,:}), 'all'), 'mergeQuestionnaires_2026:badCells', 'Missing or non-numeric ID/CATI/MEDL cell(s)');
+assert(numel(unique(Q.ParticipantID)) == height(Q), 'mergeQuestionnaires_2026:dupID', 'Duplicate ParticipantID');
+assert(all(Q.CATI_Total >= 42 & Q.CATI_Total <= 210), 'mergeQuestionnaires_2026:catiRange', 'CATI total outside 42-210');
 end
 
 function writeVerified(tbl, path)

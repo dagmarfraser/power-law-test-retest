@@ -31,15 +31,16 @@ function generateFigures_2026(options)
 % written to figures/ as timestamped PNGs (300 dpi).
 
 arguments
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.iccFile string = ""
     options.thetaFile string = ""
     options.powerFile string = ""
 end
 
 scriptDir = fileparts(mfilename('fullpath'));
-projectRoot = fileparts(fileparts(scriptDir));
-processedPath = fullfile(projectRoot, 'data', 'processed');
-figuresPath = fullfile(projectRoot, 'figures');
+Co = cohortConfig(options.cohort); projectRoot = Co.root;
+processedPath = Co.proc;
+figuresPath = Co.fig;
 
 iccFile = resolveLatestFile(options.iccFile, processedPath, 'icc_results_2*.csv');
 thetaFile = resolveLatestFile(options.thetaFile, processedPath, 'beta_vs_theory_2*.csv');

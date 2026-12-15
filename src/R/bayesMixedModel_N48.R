@@ -9,6 +9,7 @@
 # tables saved to reports/R/<timestamp>/.
 # Run from the repo root or src/:  Rscript src/R/bayesMixedModel_N48.R [shapes...]
 #   e.g. Rscript src/R/bayesMixedModel_N48.R ellipse square   (default: the 4 templated shapes)
+# 2025 cohort (N=61): COHORT=cohort2025 Rscript src/R/bayesMixedModel_N48.R ...  (fits cached per cohort)
 
 suppressPackageStartupMessages({ library(dplyr); library(brms) })
 # Folder of this script: from Rscript --file=, else search up from getwd() for src/R
@@ -26,8 +27,9 @@ source(file.path(scriptDir, "loadHandoverWithScores.R"))
 
 root <- findRepoRoot(scriptDir)
 d    <- loadHandoverWithScores(root)
-od   <- makeOutDir(root, "bayesMixedModel_N48")
-fitDir <- file.path(root, "reports", "R", "brms_fits")
+PERSON_VARS <- attr(d, "personVars")   # 2025 cohort: CATI and M-EDL totals only
+od   <- makeOutDir(root, "bayesMixedModel")
+fitDir <- file.path(rOutRoot(root), "brms_fits")   # per cohort: one cohort never reuses the other's fits
 dir.create(fitDir, showWarnings = FALSE, recursive = TRUE)
 
 # Sampler settings; override for hard shapes, e.g. BRMS_ITER=6000 BRMS_TREEDEPTH=12
@@ -129,12 +131,12 @@ run_brms_shape <- function(tag) {
 
 res <- lapply(setNames(todo, todo), function(tg) { message("Fitting ", SHAPES[[tg]]); run_brms_shape(tg) })
 pick <- function(k) bind_rows(lapply(res, `[[`, k))
-writeChecked(pick("effects"), file.path(od, "bayes_fixedEffects_N48.csv"))
-writeChecked(pick("loo"),     file.path(od, "bayes_looCompare_N48.csv"))
-writeChecked(pick("diag"),    file.path(od, "bayes_diagnostics_N48.csv"))
-writeChecked(pick("shares"),  file.path(od, "bayes_varianceShares_N48.csv"))
-writeChecked(pick("cor"),     file.path(od, "bayes_participantSlopes_N48.csv"))
+writeChecked(pick("effects"), file.path(od, paste0("bayes_fixedEffects_", CO$tag, ".csv")))
+writeChecked(pick("loo"),     file.path(od, paste0("bayes_looCompare_", CO$tag, ".csv")))
+writeChecked(pick("diag"),    file.path(od, paste0("bayes_diagnostics_", CO$tag, ".csv")))
+writeChecked(pick("shares"),  file.path(od, paste0("bayes_varianceShares_", CO$tag, ".csv")))
+writeChecked(pick("cor"),     file.path(od, paste0("bayes_participantSlopes_", CO$tag, ".csv")))
 print(pick("diag"), row.names = FALSE)
 print(pick("shares"), row.names = FALSE, digits = 3)
-if (!all(pick("diag")$OK)) warning("Some fits failed the convergence checks; see bayes_diagnostics_N48.csv")
+if (!all(pick("diag")$OK)) warning("Some fits failed the convergence checks; see the bayes_diagnostics CSV")
 message("Done: ", od)

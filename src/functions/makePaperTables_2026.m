@@ -18,11 +18,12 @@ function out = makePaperTables_2026(options)
 %   trial file, must agree to 1e-6 per shape; n must agree.
 % d.s.fraser@bham.ac.uk
 arguments
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.outDir string = ""
 end
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-proc = fullfile(root, 'data', 'processed'); param = char(options.param);
+Co = cohortConfig(options.cohort); root = Co.root;
+proc = Co.proc; param = char(options.param);
 src.trial = newestFile("", proc, 'trial_level_results_2*.csv');
 src.icc   = newestFile("", proc, 'icc_results_2*.csv');
 src.sem   = newestFile("", proc, 'semReliability_N*.csv');
@@ -56,7 +57,7 @@ T2 = cell2table(vertcat(t2{:}), 'VariableNames', {'Shape', 'TempoMedian_Hz', 'Te
 T3 = cell2table(vertcat(t3{:}), 'VariableNames', {'Shape', 'n', 'Pearson', 'Spearman', 'ICC_31', 'ICC_31_LB', 'ICC_31_UB', 'ICC_A1', 'ICC_A1_LB', 'ICC_A1_UB', 'CCC', 'CCC_LB', 'CCC_UB', 'ICC_A1_minus_CCC', ...
     'MeanShift', 'MeanShift_LB', 'MeanShift_UB', 'LoA_Lo', 'LoA_Hi', 'MDC95_pctOfMean', 'TOST_margin', 'TOST_CI90_Lo', 'TOST_CI90_Hi', 'TOST_p', 'TOST_equivalent'});
 ts = char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'));
-if options.outDir == "", options.outDir = fullfile(root, 'reports', 'paper', ['tables_' ts]); end
+if options.outDir == "", options.outDir = fullfile(Co.reports, 'paper', ['tables_' ts]); end
 outDir = char(options.outDir); if ~exist(outDir, 'dir'), mkdir(outDir); end
 fn = fieldnames(src); Src = table(string(fn), string(cellfun(@(f) src.(f), fn, 'UniformOutput', false)), 'VariableNames', {'Input', 'File'});
 files = fullfile(outDir, {'Table1_reliability.csv', 'Table2_tempo.csv', 'TableS1_agreement.csv', 'sources.csv'});

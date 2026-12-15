@@ -15,11 +15,12 @@ function out = reportRetestInterval_2026(options)
 % d.s.fraser@bham.ac.uk
 
 arguments
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.trialFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.thresholdsDays (1,:) double = [14 28]
 end
-proc = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'data', 'processed');
+proc = cohortConfig(options.cohort).proc;
 if options.trialFile == ""
     d = dir(fullfile(proc, 'trial_level_results_2*.csv')); [~, i] = max([d.datenum]);
     options.trialFile = string(fullfile(proc, d(i).name));

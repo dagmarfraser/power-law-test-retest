@@ -17,7 +17,7 @@ function out = diagnoseShapeStability_2026(shapeType, rootDir, param, kMAD)
 %
 % INPUTS (optional except shapeType)
 %   shapeType  1-5 (5 = Cursive)
-%   rootDir    Analysis_2026 folder (default: derived from this file)
+%   rootDir    Analysis_2026 folder or cohort name ("cohort2026" default, "cohort2025" 2025 cohort; via cohortConfig)
 %   param      outcome column (default 'Beta_SG6_IRLS')
 %   kMAD       robust threshold multiplier (default 5)
 %
@@ -28,10 +28,10 @@ function out = diagnoseShapeStability_2026(shapeType, rootDir, param, kMAD)
 % FAILS LOUDLY on missing columns/cells, fewer than 5
 % participants after removing movers, or an ICC/results run mismatch.
 
-if nargin < 2 || isempty(rootDir), rootDir = fileparts(fileparts(fileparts(mfilename('fullpath')))); end
+if nargin < 2, rootDir = ""; end
 if nargin < 3 || isempty(param),   param   = 'Beta_SG6_IRLS'; end
 if nargin < 4 || isempty(kMAD),    kMAD    = 5; end
-procDir = fullfile(rootDir,'data','processed');
+procDir = cohortConfig(rootDir).proc;
 tlFile  = latestFile(procDir,'trial_level_results_*.csv');
 iccFile = latestFile(procDir,'icc_results_*.csv');
 T = readtable(tlFile,  'VariableNamingRule','preserve');

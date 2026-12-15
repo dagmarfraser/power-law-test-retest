@@ -22,6 +22,7 @@ function out = reportSessionDevice_2026(options)
 % d.s.fraser@bham.ac.uk
 
 arguments
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.trialFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.fromOS (1,1) string = "18.2"
@@ -30,8 +31,8 @@ arguments
     options.nPerm (1,1) double = 2000
     options.seed (1,1) double = 1
 end
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-proc = fullfile(root, 'data', 'processed'); raw = fullfile(root, 'data', 'raw');
+Co = cohortConfig(options.cohort); root = Co.root;
+proc = Co.proc; raw = fileparts(Co.raw);
 if options.trialFile == ""
     d = dir(fullfile(proc, 'trial_level_results_2*.csv')); [~, i] = max([d.datenum]);
     options.trialFile = string(fullfile(proc, d(i).name));

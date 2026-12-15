@@ -16,13 +16,16 @@ function J = diagnoseSpatialJumps_2026(options)
 % d.s.fraser@bham.ac.uk
 
 arguments
-    options.excludeIDs double = [101 102 214]
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
+    options.excludeIDs double = NaN   % NaN = the cohort's non-completers from cohortConfig (cohort2026: 101 102 214)
     options.jumpMm double = 10      % a step this big at 240 Hz is > 2,400 mm/s: not drawing
 end
 
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-f = dir(fullfile(root, 'data', 'raw', 'automatic', 'ID*', '*tracingSection-enhanced.csv'));
-assert(~isempty(f), 'diagnoseSpatialJumps:noData', 'No -enhanced.csv files under %s', fullfile(root, 'data', 'raw', 'automatic'));
+Co = cohortConfig(options.cohort); root = Co.root;
+f = dir(fullfile(Co.raw, 'ID*', '*tracingSection-enhanced.csv'));
+assert(~isempty(f), 'diagnoseSpatialJumps:noData', 'No -enhanced.csv files under %s', Co.raw);
+if isscalar(options.excludeIDs) && isnan(options.excludeIDs), options.excludeIDs = Co.excludedIDs; end   % the cohort's non-completers
+f = f(~ismember(string({f.name}), Co.sessionExclude.Session + " tracingSection-enhanced.csv"));   % cohort session exclusions
 fs = 240; edgeClip = 50; ppm = ipadPointsPerMm();
 shapeNames = {'phi=0.4', 'phi=0.8', 'Ellipse', 'Square', 'Cursive'};
 rows = {};
@@ -51,7 +54,7 @@ end
 
 J = struct2table([rows{:}]);
 ts = datestr(now, 'yyyymmdd_HHMMSS');
-writeTableVerified(J, fullfile(root, 'data', 'processed', ['spatialJumps_' ts '.csv']));
+writeTableVerified(J, fullfile(Co.proc, ['spatialJumps_' ts '.csv']));
 
 % Summary by shape: max jump and trials with a step > jumpMm, old vs new
 fprintf('\nLargest sample-to-sample step (mm, %.3f pt/mm), trials with a step > %g mm\n', ppm, options.jumpMm);

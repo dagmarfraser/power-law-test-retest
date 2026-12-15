@@ -20,14 +20,15 @@ function [thetaTable, iccSymmetryTable] = reportNoteEvidence_2026(options)
 % console session.
 
 arguments
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.trialFile string = ""
     options.iccFile string = ""
     options.verbose logical = true
 end
 
 scriptDir = fileparts(mfilename('fullpath'));
-projectRoot = fileparts(fileparts(scriptDir));
-processedPath = fullfile(projectRoot, 'data', 'processed');
+Co = cohortConfig(options.cohort); projectRoot = Co.root;
+processedPath = Co.proc;
 
 trialFile = resolveLatestFile(options.trialFile, processedPath, 'trial_level_results_2*.mat');
 iccFile = resolveLatestFile(options.iccFile, processedPath, 'icc_results_2*.mat');

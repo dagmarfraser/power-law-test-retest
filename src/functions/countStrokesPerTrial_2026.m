@@ -16,13 +16,16 @@ function out = countStrokesPerTrial_2026(options)
 % FAILS LOUDLY if no raw files are found or a trial has no shape in its metadata.
 % d.s.fraser@bham.ac.uk
 arguments
-    options.excludeIDs double = [101 102 214]
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
+    options.excludeIDs double = NaN   % NaN = the cohort's non-completers from cohortConfig (cohort2026: 101 102 214)
     options.gapMs (1,1) double {mustBePositive} = 20
 end
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-rawDir = fullfile(root, 'data', 'raw', 'automatic');
+Co = cohortConfig(options.cohort); root = Co.root;
+rawDir = Co.raw;
 f = dir(fullfile(rawDir, 'ID*', '*tracingSection-enhanced.csv'));
 assert(~isempty(f), 'countStrokes:noData', 'No -enhanced.csv files under %s', rawDir);
+if isscalar(options.excludeIDs) && isnan(options.excludeIDs), options.excludeIDs = Co.excludedIDs; end   % the cohort's non-completers
+f = f(~ismember(string({f.name}), Co.sessionExclude.Session + " tracingSection-enhanced.csv"));   % cohort session exclusions
 fs = 240; edgeClip = 50; names = ["phi=0.4", "phi=0.8", "Ellipse", "Square", "Cursive"];
 parts = cell(numel(f), 1);
 for i = 1:numel(f)
@@ -53,7 +56,7 @@ for s = 1:numel(names)
     rows{s} = {names(s), sum(k), sum(J.nStrokes(k) > 1), 100 * mean(J.nStrokes(k) > 1), max(J.nStrokes(k)), sum(J.nGapOverMs(k) > 0)};
 end
 S = cell2table(vertcat(rows{:}), 'VariableNames', {'Shape', 'nTrials', 'nMultiStroke', 'pctMultiStroke', 'maxStrokes', 'nTrialsWithGapOverMs'});
-proc = fullfile(root, 'data', 'processed'); ts = char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'));
+proc = Co.proc; ts = char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'));
 fJ = fullfile(proc, sprintf('strokesPerTrial_%s.csv', ts)); fS = fullfile(proc, sprintf('strokesSummary_%s.csv', ts));
 writeTableVerified(J, fJ); writeTableVerified(S, fS);
 fprintf('Strokes per trial (detectPenLifts) and time_seconds gaps > %g ms, %d participants\n', options.gapMs, numel(unique(J.ParticipantID)));

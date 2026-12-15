@@ -24,13 +24,13 @@ function results = powerAnalysisICC_R(options)
 
 arguments
     options.verbose logical = true
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.inputCSV string = ""    % default data/processed/ICC_PilotData_for_R.csv
     options.outputCSV string = ""   % default data/processed/icc_power_output.csv
 end
 
 scriptDir = fileparts(mfilename('fullpath'));
-projectRoot = fileparts(fileparts(scriptDir));  % src/functions -> src -> root
-processedPath = fullfile(projectRoot, 'data', 'processed');
+processedPath = cohortConfig(options.cohort).proc;
 rScript = fullfile(scriptDir, 'icc_power_analysis.R');
 
 %% Ensure R is findable
