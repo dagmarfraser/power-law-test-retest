@@ -17,18 +17,22 @@ function out = exportDataRelease_2026(options)
 
 arguments
     options.outDir string = ""
+    options.proc string = ""          % processed folder of the cohort (default data/processed = cohort2026)
+    options.label string = "power-law test-retest"
+    options.idMap table = table()     % OriginalID, ReleaseID: recode ParticipantID in every file
+    options.caveats string = "CATI subscale labels follow the published English et al. (2021) order and are not yet verified against the original scoring."
 end
 root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-proc = fullfile(root, 'data', 'processed');
+proc = fullfile(root, 'data', 'processed'); if options.proc ~= "", proc = char(options.proc); end
 if options.outDir == "", options.outDir = fullfile(root, 'data_release', datestr(now, 'yyyymmdd_HHMMSS')); end
 outDir = char(options.outDir);
 assert(~isfolder(outDir), 'dataRelease:exists', '%s already exists.', outDir);
 mkdir(outDir);
 
 pats = {'trial_level_results_2*.csv', 'participant_summary_2*.csv', 'icc_results_2*.csv', ...
-    'icc_type_symmetry_2*.csv', 'beta_vs_theory_2*.csv', 'questionnaires_CATI_MEDL_N48_*.csv', ...
-    'participant_kinematics_questionnaires_N48_*.csv', 'cohort*_N45vsN48_*.csv', 'stability_*_N48_*.csv', ...
-    'tostShift_N48_*.csv', 'corridor*_N48_*.csv', 'pipelineRobustness_N48_*.csv', 'exploratory_traitKinematics_N48_*.csv'};
+    'icc_type_symmetry_2*.csv', 'beta_vs_theory_2*.csv', 'questionnaires_CATI_MEDL_N*.csv', ...
+    'participant_kinematics_questionnaires_N*.csv', 'cohort*_N45vsN48_*.csv', 'stability_*_N*_*.csv', ...
+    'tostShift_N*.csv', 'corridor*_N*.csv', 'pipelineRobustness_N*.csv', 'exploratory_traitKinematics_N*.csv'};
 d = vertcat(cellfun(@(p) dir(fullfile(proc, p)), pats, 'uni', 0)); d = vertcat(d{:});
 stem = regexprep({d.name}, '_\d{8}_\d{6}\.csv$', '');
 [us, ~, g] = unique(stem);
@@ -37,10 +41,19 @@ for i = 1:numel(us)
     k = find(g == i); [~, j] = max([d(k).datenum]); src = fullfile(d(k(j)).folder, d(k(j)).name);
     T = readtable(src, 'VariableNamingRule', 'preserve');
     T = toDayOffsets(T);
+    if height(options.idMap) && ismember('ParticipantID', T.Properties.VariableNames)
+        [ok, loc] = ismember(T.ParticipantID, options.idMap.OriginalID);
+        assert(all(ok | isnan(T.ParticipantID)), 'dataRelease:unmapped', '%s: ParticipantID(s) %s missing from the ID map.', d(k(j)).name, mat2str(unique(T.ParticipantID(~ok))'));
+        T.ParticipantID(ok) = options.idMap.ReleaseID(loc(ok));
+    end
     files(i) = d(k(j)).name;
     writeTableVerified(T, fullfile(outDir, files(i)));
 end
-copyfile(fullfile(proc, 'icc_power_output.csv'), outDir); files(end+1) = "icc_power_output.csv";
+if isfile(fullfile(proc, 'icc_power_output.csv'))
+    copyfile(fullfile(proc, 'icc_power_output.csv'), outDir); files(end+1) = "icc_power_output.csv";
+else
+    warning('dataRelease:noPower', 'No icc_power_output.csv in %s; not released.', proc);
+end
 
 %% Fail loudly on anything identifying left in the text
 bad = strings(0, 1);
@@ -52,11 +65,12 @@ end
 assert(isempty(bad), 'dataRelease:identifying', 'Identifying text left in: %s', strjoin(bad, '; '));
 
 %% README and MANIFEST
-L = ["# Data release: power-law test-retest (N=48)", "", ...
+idText = "Participants are identified by study number only.";
+if height(options.idMap), idText = "Participants are identified by a release number that is not linked to any recruitment ID."; end
+L = ["# Derived outputs: " + options.label, "", ...
     "Derived outputs of the analysis code at https://github.com/dagmarfraser/power-law-test-retest, current run only. " + ...
-    "Participants are identified by study number only. Session times are given as days since the participant's first session.", "", ...
-    "Caveats: CATI subscale labels follow the published English et al. (2021) order and are not yet verified against the original scoring; " + ...
-    "18 of 48 M-EDL scores are exactly 0 and whether 0 means a genuine zero or not recorded is unconfirmed.", "", "## Files", ""];
+    idText + " Session times are given as days since the participant's first session.", "", ...
+    "Caveats: " + options.caveats, "", "## Files", ""];
 L = [L, "- `" + files' + "`"];
 writelines(L(:), fullfile(outDir, 'README.md'));
 M = ["| File | Bytes | MD5 |"; "|---|---|---|"];
