@@ -178,6 +178,19 @@ Zou (2012) via `ICC.Sample.Size::calculateIccSampleSize(p, p0 = 0.75, k = 2, alp
 - **L12** Precision-based planning (Bonett 2002; k = 2, 95% CI, w = 2z(1 - rho^2)/sqrt(n - 1), applied to ICC(A,1) as an approximation since Bonett derived it for consistency ICCs), phi=0.4 / phi=0.8 / Ellipse / Square / Cursive. Expected CI width at N=48 from the final ICC 0.158 / 0.131 / 0.214 / 0.147 / 0.487 (observed 0.165 / 0.150 / 0.222 / 0.155 / 0.485); from the 2025-cohort ICC 0.121 / 0.131 / 0.151 / 0.219 / 0.193. N for width 0.20 (final ICC) 31 / 22 / 56 / 27 / 280, for width 0.10 119 / 82 / 218 / 103 / 1116; from the 2025-cohort ICC, width 0.20 needs 19 / 22 / 28 / 58 / 45. Source `src/functions/reportICCPrecision_2026.m` -> `iccPrecision_N48_20261202_190506.csv`, 2026-12-02. *current, planning information (not a test)*
 - **L13** The 2025 cohort re-analysed with the final (2026) pipeline: ICC(A,1) 0.877 / 0.871 / 0.844 / 0.816 / 0.800, Zou required N 42 / 48 / 92 / 213 / 398 (phi=0.4 / phi=0.8 / Ellipse / Square / Cursive). L1 to L5 remain the record of the March 2026 calculation, which used the 2025-pipeline values (S20). Source `compareCohortResults_2026` -> `cohortCompare_msc2025_vs_msc2026_20261215_080201.txt`. *current (2026-12-15)*
 
+## N. 2025 cohort (N=61): exploratory R results
+
+The 2025 cohort's handwriting item is four joined cursive l's ("llll"), not the 2026 phrase, so the fifth column is not the same task as Cursive at N=48. None of these analyses was registered (the registrations cover the 2026 cohort only), so all are exploratory. Source run: `runPaper_2026(stages=["R" "bayes"])` for cohort2025, 2026-12-15 (R scripts from PR #29).
+
+| ID | Claim | Value (phi=0.4 / phi=0.8 / Ellipse / Square / handwriting) | Source | Date | Status |
+|---|---|---|---|---|---|
+| N1 | Variance shares, lmer | Person share 0.769 / 0.773 / 0.708 / 0.485 / 0.353; visit-mean reliability 0.903 / 0.918 / 0.888 / 0.830 / 0.796 (2026 cohort: 0.849 / 0.889 / 0.788 / 0.867 / 0.384, C10) | `mixedModel_N48.R` on cohort2025 -> `varianceShares_N61.csv` | 2026-12-15 | current, exploratory |
+| N2 | Variance shares, brms, median [90% CrI] | Person share phi=0.8 0.77 [0.70, 0.83], Ellipse 0.71 [0.64, 0.78], Square 0.49 [0.41, 0.58], handwriting 0.36 [0.28, 0.45]. Main models converged (max Rhat 1.004, no divergences); the Ellipse interaction model did not (Rhat 1.019) and is not used | `varianceSupplementTable_N48.R` on cohort2025 (`varianceSupplement_N61_20261215_112703`) | 2026-12-15 | current, exploratory |
+| N3 | ANCOVA (2026 registered model applied to the 2025 cohort) | Visit F(1,59) = 35.4, p < .001; Shape x Visit F(4,236) = 17.8, p < .001; CATI main effect p = .086; CATI x Shape F(4,236) = 2.93, p = .022, with negative CATI slopes whose CIs exclude 0 for phi=0.4 and phi=0.8. The 2026 cohort shows none of this (CATI x Shape p = .94, Visit p = .30; I4, I6) | `regAncova_N48.R` on cohort2025 (`regAncova_N61_20261215_081732`) | 2026-12-15 | current, exploratory; do not read as replication or contradiction of I4 without correction for the extra tests |
+| N4 | Mediation CATI -> beta -> jerk | No indirect effect after Holm (smallest Holm p .19) | `mediation_N48.R` on cohort2025 (`mediation_N61_20261215_081735`) | 2026-12-15 | current, exploratory |
+| N5 | Bayesian CATI slope | 95% CrI includes 0 for every shape (P(slope > 0) = .04 for phi=0.4 and .03 for phi=0.8), so the N3 frequentist CATI x Shape effect is not supported at the same strength | `compareReliabilityModels_2026` on cohort2025 -> `reliabilityModelCompare_20261215_115535.csv` | 2026-12-15 | current, exploratory |
+| N6 | 2026-cohort R stage reproduces | Re-run 2026-12-15 is byte-identical to the 2026-12-06 outputs, apart from an intended rewording of the Cursive note | `reports/R/*_N48_20261215_*` | 2026-12-15 | current |
+
 ## J. Release and repository items (open)
 
 | ID | Item | Status |
