@@ -30,6 +30,7 @@ function C = cohortConfig(cohort)
 
 if nargin < 1 || isempty(cohort), cohort = "cohort2026"; end
 cohort = string(cohort);
+if cohort == "", cohort = "cohort2026"; end   % a string "" is not isempty(); callers such as cohortN() pass it
 root = fileparts(fileparts(fileparts(mfilename('fullpath'))));   % src/functions -> src -> Analysis_2026
 
 layoutRoot = root;
