@@ -27,6 +27,7 @@ arguments
     options.parameter (1,:) char = 'Beta_SG6_IRLS'
     options.iccType (1,:) char {mustBeMember(options.iccType, {'absolute', 'consistency'})} = 'absolute'
     options.savePath string = ""
+    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
 end
 
 mask = strcmp(iccResults.Parameter, options.parameter) & strcmp(iccResults.ICCType, options.iccType);
@@ -43,9 +44,7 @@ outputTable.ICC_BetweenVisit = subset.ICC_BetweenVisit;
 outputTable.N_achieved = subset.ICC_BetweenVisit_N;
 
 if options.savePath == ""
-    scriptDir = fileparts(mfilename('fullpath'));
-    projectRoot = fileparts(fileparts(scriptDir));
-    options.savePath = fullfile(projectRoot, 'data', 'processed', 'ICC_PilotData_for_R.csv');
+    options.savePath = fullfile(cohortConfig(options.cohort).proc, 'ICC_PilotData_for_R.csv');
 end
 
 writetable(outputTable, options.savePath);

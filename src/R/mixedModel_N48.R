@@ -7,6 +7,7 @@
 # reliability added; Spearman beside Pearson; Holm also across all shapes; figures and
 # tables saved to reports/R/<timestamp>/.
 # Run from the repo root or src/:  Rscript src/R/mixedModel_N48.R
+# Pilot (N=61):                     COHORT=msc2025 Rscript src/R/mixedModel_N48.R
 
 suppressPackageStartupMessages({
   library(lme4); library(lmerTest); library(dplyr); library(ggplot2); library(tidyr)
@@ -26,7 +27,8 @@ source(file.path(scriptDir, "loadHandoverWithScores.R"))
 
 root <- findRepoRoot(scriptDir)
 d    <- loadHandoverWithScores(root)
-od   <- makeOutDir(root, "mixedModel_N48")
+PERSON_VARS <- attr(d, "personVars")   # pilot: CATI and M-EDL totals only
+od   <- makeOutDir(root, "mixedModel")
 
 varRows <- list(); fixRows <- list(); cmpRows <- list(); corRows <- list()
 
@@ -56,7 +58,8 @@ for (tag in names(SHAPES)) {
   varRows[[tag]] <- data.frame(Shape = shape, nTrials = nrow(dd), t(round(v / sum(v), 4)),
     RelVisitMean = round(v[["person"]] / (v[["person"]] + v[["personVisit"]] +
                          v[["personSession"]] / 3 + v[["trial"]] / nT), 4),
-    Note = ifelse(shape == "Cursive", "untemplated phrase varies between visits (Claims C7)", ""))
+    Note = ifelse(shape == "Cursive", paste("handwriting item, not templated:",
+                  if (CO$name == "msc2025") "llll" else "fixed phrase (Claims C7)"), ""))
 
   for (nm in c("main", "interaction")) {
     cf <- as.data.frame(coef(summary(if (nm == "main") m_main else m_int)))
@@ -87,25 +90,25 @@ for (tag in names(SHAPES)) {
   ggsave(file.path(od, paste0("scatter_meanBeta_vs_scores_", tag, ".png")),
          ggplot(pl, aes(Score, mean_Beta)) + geom_point(colour = "steelblue", size = 1.8) +
            geom_smooth(method = "lm", formula = y ~ x, se = TRUE, colour = "black") +
-           facet_wrap(~ Measure, scales = "free_x", ncol = 4) +
+           facet_wrap(~ Measure, scales = "free_x", ncol = min(4, length(PERSON_VARS))) +
            labs(y = "Mean Beta_SG6_IRLS (per participant)",
                 title = paste("Participant mean beta vs questionnaire measures:", shape)) +
            theme_minimal(), width = 11, height = 6, dpi = 150)
 }
 
 cors <- bind_rows(corRows) |> mutate(p_holm_all = p.adjust(p, "holm"))
-writeChecked(bind_rows(varRows), file.path(od, "varianceShares_N48.csv"))
-writeChecked(bind_rows(fixRows), file.path(od, "fixedEffects_N48.csv"))
-writeChecked(bind_rows(cmpRows), file.path(od, "modelComparison_N48.csv"))
-writeChecked(cors,               file.path(od, "correlations_N48.csv"))
+writeChecked(bind_rows(varRows), file.path(od, paste0("varianceShares_", CO$tag, ".csv")))
+writeChecked(bind_rows(fixRows), file.path(od, paste0("fixedEffects_", CO$tag, ".csv")))
+writeChecked(bind_rows(cmpRows), file.path(od, paste0("modelComparison_", CO$tag, ".csv")))
+writeChecked(cors,               file.path(od, paste0("correlations_", CO$tag, ".csv")))
 
 # Questionnaire histograms (one value per participant)
 ps1 <- d[!duplicated(d$ParticipantID), PERSON_VARS]
 ggsave(file.path(od, "hist_questionnaires.png"),
        ggplot(pivot_longer(ps1, everything(), names_to = "Measure", values_to = "Score"), aes(Score)) +
          geom_histogram(bins = 15, fill = "darkorange", colour = "white") +
-         facet_wrap(~ Measure, scales = "free", ncol = 4) +
-         labs(title = "Questionnaire scores across participants (N=48)") + theme_minimal(),
+         facet_wrap(~ Measure, scales = "free", ncol = min(4, length(PERSON_VARS))) +
+         labs(title = paste0("Questionnaire scores across participants (", CO$tag, ")")) + theme_minimal(),
        width = 11, height = 6, dpi = 150)
 
 print(bind_rows(varRows), row.names = FALSE)

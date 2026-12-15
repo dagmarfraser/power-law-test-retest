@@ -24,14 +24,15 @@ function out = reportTempoDeviationControl_2026(options)
 %   or the full adjustment does not reproduce the newest semReliability CSV of this run.
 % d.s.fraser@bham.ac.uk
 arguments
+    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
     options.trialFile string = ""
     options.tempoFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.nBoot (1,1) double {mustBeInteger, mustBePositive} = 5000
     options.seed (1,1) double = 20261115
 end
-rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-proc = fullfile(rootDir, 'data', 'processed');
+Co = cohortConfig(options.cohort); rootDir = Co.root;
+proc = Co.proc;
 trialFile = char(newestFile(options.trialFile, proc, 'trial_level_results_2*.mat'));
 runTag = char(regexp(trialFile, '\d{8}_\d{6}', 'match', 'once'));
 if options.tempoFile == "", options.tempoFile = fullfile(proc, sprintf('trial_tempo_%s.mat', runTag)); end

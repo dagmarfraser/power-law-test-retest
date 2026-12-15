@@ -17,6 +17,7 @@ function out = plotCorridorOfStability_2026(options)
 %         out.pngFile, out.files. FAILS LOUDLY if the point-estimate ICC disagrees with computeICC.
 
 arguments
+    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
     options.trialFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.nBoot (1,1) double {mustBeInteger, mustBePositive} = 2000
@@ -26,8 +27,8 @@ arguments
     options.seed (1,1) double = 1
     options.outDir string = ""
 end
-rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-procDir = fullfile(rootDir, 'data', 'processed'); figDir = fullfile(rootDir, 'figures');
+Co = cohortConfig(options.cohort); rootDir = Co.root;
+procDir = Co.proc; figDir = Co.fig;
 if options.outDir == "", options.outDir = procDir; end
 if options.trialFile == ""
     d = dir(fullfile(procDir, 'trial_level_results_2*.csv'));

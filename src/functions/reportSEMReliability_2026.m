@@ -27,6 +27,7 @@ function out = reportSEMReliability_2026(options)
 % d.s.fraser@bham.ac.uk
 
 arguments
+    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
     options.trialFile string = ""
     options.tempoFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"
@@ -34,8 +35,8 @@ arguments
     options.nBoot (1,1) double {mustBeInteger, mustBePositive} = 5000
     options.seed (1,1) double = 20261115
 end
-rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-procDir = fullfile(rootDir, 'data', 'processed');
+Co = cohortConfig(options.cohort); rootDir = Co.root;
+procDir = Co.proc;
 trialFile = pickFile(options.trialFile, procDir, 'trial_level_results_2*.mat');
 runTag = char(regexp(trialFile, '\d{8}_\d{6}', 'match', 'once'));
 if options.tempoFile == "", options.tempoFile = fullfile(procDir, sprintf('trial_tempo_%s.mat', runTag)); end
@@ -68,7 +69,7 @@ for s = 1:numel(sT)
         assert(isequal(idsF, ids), 'reportSEM:ids', 'Shape %d: tempo participants differ from beta participants.', st);
         [~, XL] = buildVisitMatrices_2026(R(m, :), 'LogTempo'); xl = XL{1};
         [sxy, sxx] = perParticipantSums(R(m, :), ids);
-        o.TempoMedian_Hz = median(R.Tempo_Hz(m));
+        o.TempoMedian_Hz = median(R.Tempo_Hz(m), 'omitnan');   % omitnan 2026-12-15: TempoTooShort trials are NaN (msc2025 only)
         ft = semFromVisitMatrix_2026(xf); o.Tempo_ICC_A = ft.ICC_A; o.Tempo_ICC_A_LB = ft.ICC_A_LB; o.Tempo_ICC_A_UB = ft.ICC_A_UB; o.Tempo_SEM_A_Hz = ft.SEM_A;
         o.TempoSlope_b = sum(sxy) / sum(sxx);
         bb = arrayfun(@(j) sum(sxy(boot(:, j))) / sum(sxx(boot(:, j))), 1:options.nBoot);

@@ -13,13 +13,14 @@ function out = reportShiftTOST_2026(options)
 % FAILS LOUDLY if no trial file, a participant x visit x shape cell is missing, or visits are not 2.
 
 arguments
+    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
     options.trialFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.margin (1,1) double {mustBePositive} = 0.03
     options.outDir string = ""
 end
-rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-procDir = fullfile(rootDir, 'data', 'processed');
+Co = cohortConfig(options.cohort); rootDir = Co.root;
+procDir = Co.proc;
 if options.outDir == "", options.outDir = procDir; end
 if options.trialFile == ""
     d = dir(fullfile(procDir, 'trial_level_results_2*.csv'));

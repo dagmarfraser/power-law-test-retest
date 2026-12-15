@@ -1,8 +1,15 @@
 # loadHandoverWithScores.R
 # Shared loader for the R mixed-model scripts in src/R (adapted from Harvey Neal's
-# HarveyR scripts, 17 Nov 2026). Finds the repo root, reads the N=48 handover CSV
-# and the CATI/M-EDL full-scores sheet, merges them by participant, and fails
-# loudly on any mismatch.
+# HarveyR scripts, 17 Nov 2026). Finds the repo root, reads the trial data and the
+# CATI/M-EDL scores, merges them by participant, and fails loudly on any mismatch.
+#
+# Cohort switch (2026-12-15, mirrors src/functions/cohortConfig.m): environment variable
+# COHORT = "msc2026" (default; N=48 handover CSV + full-scores sheet, outputs in reports/R,
+# names exactly as before) or "msc2025" (2025 pilot, N=61: newest
+# data/processed/msc2025/trial_level_results_*.csv + questionnaires_CATI_MEDL_N61_*.csv,
+# outputs in reports/msc2025/R). The pilot has CATI and M-EDL TOTALS only (no subscales),
+# so its person-level measures are CATI_Total and M_EDL_Total. Cohorts are never pooled.
+# The *_N48.R script names are kept; output folders and files carry the cohort's tag (N48/N61).
 
 HANDOVER_CSV <- "StudentDataset_2026_SG6IRLS_20261109_113130.csv"
 SCORES_XLSX  <- file.path("data", "CATI and M-EDL scores anonymised_fullScores.xlsx")
@@ -11,6 +18,14 @@ PERSON_VARS  <- c("CATI_Total", "M_EDL_Total", "Social_Interactions", "Communica
                   "Cognitive_Inflexibility", "Sensory_Sensitivity")
 SHAPES       <- c(phi04 = "phi=0.4", phi08 = "phi=0.8", ellipse = "Ellipse",
                   square = "Square", cursive = "Cursive")
+
+COHORT <- Sys.getenv("COHORT", "msc2026")
+if (!COHORT %in% c("msc2026", "msc2025"))
+  stop('Unknown COHORT "', COHORT, '": use msc2026 (default) or msc2025')
+CO <- list(name = COHORT, tag = c(msc2026 = "N48", msc2025 = "N61")[[COHORT]],
+           nExpected = c(msc2026 = 48, msc2025 = 61)[[COHORT]],
+           rSub = c(msc2026 = "R", msc2025 = file.path("msc2025", "R"))[[COHORT]])
+message("Cohort: ", CO$name, " (", CO$tag, ")")
 
 # Repo root = first folder at or above the working directory holding src/ and data/
 findRepoRoot <- function(start = getwd()) {
@@ -32,7 +47,7 @@ findHandover <- function(root) {
   hit[1]
 }
 
-loadHandoverWithScores <- function(root = findRepoRoot()) {
+loadMsc2026 <- function(root) {
   d <- read.csv(findHandover(root))
   xl <- file.path(root, SCORES_XLSX)
   if (!file.exists(xl)) stop("Scores sheet not found: ", xl)
@@ -61,12 +76,65 @@ loadHandoverWithScores <- function(root = findRepoRoot()) {
   d$Session       <- factor(d$Session)   # 1-6 overall, so PID:Session is nested in visit
   message(sprintf("Loaded %d trials, %d participants, scores from %s",
                   nrow(d), nlevels(d$ParticipantID), basename(xl)))
+  attr(d, "personVars") <- PERSON_VARS
   d
 }
 
-# Timestamped output folder under reports/R (reports/ is git-ignored)
-makeOutDir <- function(root, tag) {
-  od <- file.path(root, "reports", "R", paste0(tag, "_", format(Sys.time(), "%Y%m%d_%H%M%S")))
+# Newest file matching a pattern in a folder (fail loud if none)
+newestIn <- function(dir, pattern) {
+  f <- list.files(dir, pattern = pattern, full.names = TRUE)
+  if (!length(f)) stop("No file matching ", pattern, " in ", dir)
+  f[which.max(file.mtime(f))]
+}
+
+# 2025 pilot: trial-level output of runAnalysis_2026(cohort="msc2025") + CATI/M-EDL totals
+loadMsc2025 <- function(root) {
+  pd <- file.path(root, "data", "processed", "msc2025")
+  tf <- newestIn(pd, "^trial_level_results_\\d{8}_\\d{6}\\.csv$")
+  qf <- newestIn(pd, "^questionnaires_CATI_MEDL_N61_\\d{8}_\\d{6}\\.csv$")
+  d <- read.csv(tf)
+  need <- c("ParticipantID", "Visit", "Session", "ShapeType", "Beta_SG6_IRLS", "MeanJerk_SG")
+  miss <- setdiff(need, names(d))
+  if (length(miss)) stop(basename(tf), " lacks columns: ", paste(miss, collapse = ", "))
+  if (!all(d$ShapeType %in% 1:5)) stop("ShapeType outside 1-5 in ", basename(tf))
+  d$ShapeName <- unname(SHAPES)[d$ShapeType]          # 1 phi04, 2 phi08, 3 Ellipse, 4 Square, 5 Cursive
+  if (!all(d$Session %in% 1:6)) stop("Session must be 1-6 overall in ", basename(tf))
+  s <- read.csv(qf)
+  names(s)[names(s) == "M_EDL"] <- "M_EDL_Total"
+  pv <- c("CATI_Total", "M_EDL_Total")
+  if (length(setdiff(c("ParticipantID", pv), names(s)))) stop(basename(qf), " lacks ParticipantID/CATI_Total/M_EDL")
+  s <- s[, c("ParticipantID", pv)]
+  if (anyNA(s)) stop("Missing questionnaire totals in ", basename(qf))
+  if (anyDuplicated(s$ParticipantID)) stop("Duplicate participants in ", basename(qf))
+  idD <- sort(unique(d$ParticipantID)); idS <- sort(s$ParticipantID)
+  if (!identical(as.numeric(idD), as.numeric(idS)))
+    stop("Participant sets differ. Only in trials: ", paste(setdiff(idD, idS), collapse = ","),
+         "; only in scores: ", paste(setdiff(idS, idD), collapse = ","))
+  d <- merge(d, s, by = "ParticipantID", all.x = TRUE, sort = FALSE)
+  d$ParticipantID <- factor(d$ParticipantID)
+  d$Visit         <- factor(d$Visit)
+  d$Session       <- factor(d$Session)
+  message(sprintf("Loaded %d trials, %d participants from %s; totals from %s (no CATI subscales in the pilot)",
+                  nrow(d), nlevels(d$ParticipantID), basename(tf), basename(qf)))
+  attr(d, "personVars") <- pv
+  d
+}
+
+# Entry point used by every script: the selected cohort's trials merged with its scores.
+# Fails loud unless the participant count is the cohort's expected N.
+loadHandoverWithScores <- function(root = findRepoRoot()) {
+  d <- if (CO$name == "msc2026") loadMsc2026(root) else loadMsc2025(root)
+  if (nlevels(d$ParticipantID) != CO$nExpected)
+    stop(sprintf("%s: %d participants, expected %d", CO$name, nlevels(d$ParticipantID), CO$nExpected))
+  d
+}
+
+# The cohort's R output folder: reports/R (msc2026) or reports/msc2025/R (reports/ is git-ignored)
+rOutRoot <- function(root) file.path(root, "reports", CO$rSub)
+
+# Timestamped output folder <analysis>_<N48|N61>_<timestamp> in the cohort's R folder
+makeOutDir <- function(root, analysis) {
+  od <- file.path(rOutRoot(root), paste0(analysis, "_", CO$tag, "_", format(Sys.time(), "%Y%m%d_%H%M%S")))
   if (!dir.create(od, recursive = TRUE)) stop("Could not create ", od)
   od
 }
@@ -79,11 +147,11 @@ writeChecked <- function(x, f) {
 }
 
 # One row per participant: mean beta plus the person-level scores
-participantSummary <- function(dd) {
+participantSummary <- function(dd, pv = PERSON_VARS) {
   dd |>
     dplyr::group_by(ParticipantID) |>
     dplyr::summarise(mean_Beta = mean(Beta_SG6_IRLS, na.rm = TRUE),
-                     dplyr::across(dplyr::all_of(PERSON_VARS), dplyr::first),
+                     dplyr::across(dplyr::all_of(pv), dplyr::first),
                      .groups = "drop")
 }
 

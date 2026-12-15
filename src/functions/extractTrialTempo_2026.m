@@ -16,16 +16,21 @@ function out = extractTrialTempo_2026(options)
 %   (runTag = timestamp of the trial file, so the pairing is explicit).
 % FAILS LOUDLY if a run trial cannot be found in the raw data, a session file
 %   is missing or ambiguous, or a templated-shape tempo is not finite.
+% Exception (added 2026-12-15, first met in the msc2025 pilot): a templated trial with
+%   fewer than 2 s of analysed samples cannot resolve a 0.1-5 Hz orbit (estimateTempoF0),
+%   so its tempo is NaN with TempoTooShort = true. Counted per shape, printed and warned;
+%   never silent. No msc2026 (N=48) trial is that short, so its output is unchanged.
 %
 % d.s.fraser@bham.ac.uk
 
 arguments
+    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
     options.trialFile string = ""
     options.useParfor logical = true
 end
-rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-procDir = fullfile(rootDir, 'data', 'processed');
-rawDir  = fullfile(rootDir, 'data', 'raw', 'automatic');
+Co = cohortConfig(options.cohort); rootDir = Co.root;
+procDir = Co.proc;
+rawDir  = Co.raw;
 if options.trialFile == ""
     d = dir(fullfile(procDir, 'trial_level_results_2*.mat'));
     assert(~isempty(d), 'extractTrialTempo:noFile', 'No trial_level_results_2*.mat in %s', procDir);
@@ -48,13 +53,18 @@ else
 end
 T = vertcat(parts{:});
 assert(height(T) == height(R), 'extractTrialTempo:count', '%d tempo rows for %d run trials.', height(T), height(R));
-bad = T.TempoDefined & ~isfinite(T.Tempo_Hz);
+short = T.TempoTooShort;
+if any(short)
+    warning('extractTrialTempo:tooShort', '%d templated trial(s) under 2 s of samples: tempo NaN (TempoTooShort).', sum(short));
+    for s = 1:4, fprintf('  TempoTooShort shape %d: %d trials\n', s, sum(short & T.ShapeType == s)); end
+end
+bad = T.TempoDefined & ~short & ~isfinite(T.Tempo_Hz);
 assert(~any(bad), 'extractTrialTempo:nonFinite', '%d templated-shape trials have non-finite tempo.', sum(bad));
 atEdge = T.TempoDefined & (T.Tempo_Hz < 0.12 | T.Tempo_Hz > 4.9);
 if any(atEdge), warning('extractTrialTempo:bandEdge', '%d trials have tempo at the 0.1-5 Hz search-band edge: inspect.', sum(atEdge)); end
 for s = 1:4
     m = T.ShapeType == s;
-    fprintf('  Shape %d: %d trials, tempo median %.3f Hz (IQR %.3f-%.3f)\n', s, sum(m), median(T.Tempo_Hz(m)), prctile(T.Tempo_Hz(m), 25), prctile(T.Tempo_Hz(m), 75));
+    fprintf('  Shape %d: %d trials, tempo median %.3f Hz (IQR %.3f-%.3f)\n', s, sum(m), median(T.Tempo_Hz(m), 'omitnan'), prctile(T.Tempo_Hz(m), 25), prctile(T.Tempo_Hz(m), 75));
 end
 file = fullfile(procDir, sprintf('trial_tempo_%s.csv', runTag));
 writeTableVerified(T, file);
@@ -79,9 +89,10 @@ for i = 1:n
     tr = pencilSamplesOnly(tr);
     tr = tr(edgeClip+1:end-edgeClip, :);
     nSamp(i) = height(tr);
-    if rows.ShapeType(i) ~= 5
+    if rows.ShapeType(i) ~= 5 && height(tr) >= 2*fs
         tempo(i) = estimateTempoF0(tr.x, tr.y, fs);
     end
 end
-T = [rows, table(tempo, rows.ShapeType ~= 5, nSamp, 'VariableNames', {'Tempo_Hz', 'TempoDefined', 'NumSamplesTempo'})];
+tooShort = rows.ShapeType ~= 5 & nSamp < 2*fs;
+T = [rows, table(tempo, rows.ShapeType ~= 5, nSamp, tooShort, 'VariableNames', {'Tempo_Hz', 'TempoDefined', 'NumSamplesTempo', 'TempoTooShort'})];
 end

@@ -17,7 +17,7 @@ function out = reportPipelineRobustness_2026(rootDir, primary, B, seed)
 % costs (or not) in reliability. Do not select a pipeline by its ICC.
 %
 % INPUTS (all optional)
-%   rootDir  Analysis_2026 folder (default: derived from this file)
+%   rootDir  Analysis_2026 folder or cohort name ("msc2026" default, "msc2025" pilot; via cohortConfig)
 %   primary  primary outcome column (default 'Beta_SG6_IRLS')
 %   B        bootstrap replicates (default 4000)
 %   seed     RandStream seed (default 20261008; recorded in the CSV)
@@ -28,11 +28,11 @@ function out = reportPipelineRobustness_2026(rootDir, primary, B, seed)
 % if the participant/shape sets differ between pipelines, or if a file is not
 % written.
 
-if nargin < 1 || isempty(rootDir), rootDir = fileparts(fileparts(fileparts(mfilename('fullpath')))); end
+if nargin < 1, rootDir = ""; end
 if nargin < 2 || isempty(primary), primary = 'Beta_SG6_IRLS'; end
 if nargin < 3 || isempty(B),       B = 4000; end
 if nargin < 4 || isempty(seed),    seed = 20261008; end
-procDir = fullfile(rootDir,'data','processed'); figDir = fullfile(rootDir,'figures');
+Co = cohortConfig(rootDir); procDir = Co.proc; figDir = Co.fig;
 assert(isfolder(figDir), 'reportPipelineRobustness_2026:noFigDir', 'Missing folder %s', figDir);
 tlFile = latestFile(procDir,'trial_level_results_*.csv'); iccFile = latestFile(procDir,'icc_results_*.csv');
 T = readtable(tlFile, 'VariableNamingRule','preserve'); I = readtable(iccFile, 'VariableNamingRule','preserve');

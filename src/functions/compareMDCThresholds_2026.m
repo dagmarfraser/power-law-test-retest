@@ -1,4 +1,4 @@
-function C = compareMDCThresholds_2026(semFile)
+function C = compareMDCThresholds_2026(semFile, cohort)
 % compareMDCThresholds_2026 - Table 1 MDC95/SEM against 0.03 (clinical difference) and 0.0108 (BRM SEM limit)
 %
 % 0.0108 = 0.03/2.77 is the BRM registration's adequacy limit for SEM (SEM < MDC/2.77),
@@ -10,13 +10,16 @@ function C = compareMDCThresholds_2026(semFile)
 % the MSc SEM is between-visit (two sessions days apart), so it includes day-to-day change.
 %
 % Writes data/processed/mdcThresholdComparison_<ts>.csv beside semFile.
-% USAGE: C = compareMDCThresholds_2026();   % newest semReliability_N48_*.csv
+% USAGE: C = compareMDCThresholds_2026();   % newest semReliability_N<n>_*.csv (n from cohortN)
+%        C = compareMDCThresholds_2026([], "msc2025");   % pilot cohort (cohortConfig)
 % d.s.fraser@bham.ac.uk
 
-proc = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'data', 'processed');
-if nargin < 1
-    d = dir(fullfile(proc, 'semReliability_N48_*.csv'));
-    assert(~isempty(d), 'compareMDC:noFile', 'No semReliability_N48_*.csv in %s', proc);
+if nargin < 2, cohort = ""; end
+proc = cohortConfig(cohort).proc;
+if nargin < 1 || isempty(semFile)
+    pat = sprintf('semReliability_N%d_*.csv', cohortN(cohort));
+    d = dir(fullfile(proc, pat));
+    assert(~isempty(d), 'compareMDC:noFile', 'No %s in %s', pat, proc);
     [~, i] = max([d.datenum]); semFile = fullfile(proc, d(i).name);
 end
 S = readtable(semFile, 'VariableNamingRule', 'preserve');

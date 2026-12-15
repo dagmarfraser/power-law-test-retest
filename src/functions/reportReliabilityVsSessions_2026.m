@@ -18,11 +18,12 @@ function out = reportReliabilityVsSessions_2026(options)
 % session mean for every shape.
 % d.s.fraser@bham.ac.uk
 arguments
+    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
     options.trialFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"
 end
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-proc = fullfile(root, 'data', 'processed'); figDir = fullfile(root, 'figures');
+Co = cohortConfig(options.cohort); root = Co.root;
+proc = Co.proc; figDir = Co.fig;
 trialFile = newestFile(options.trialFile, proc, 'trial_level_results_2*.csv');
 T = readtable(trialFile, 'VariableNamingRule', 'preserve'); p = char(options.param);
 assert(ismember(p, T.Properties.VariableNames), 'relVsSessions:noParam', 'Missing column %s', p);

@@ -7,8 +7,11 @@ function [allResults, participantSummary] = runAnalysis_2026(options)
 %   runAnalysis_2026('participantID', 'ID112321')  % Specific participant
 %   runAnalysis_2026('exactSessionsOnly', true)  % Skip ambiguous-count participants (e.g. ID103, ID212)
 %   runAnalysis_2026('useParfor', true)   % Parallelise across participants
+%   runAnalysis_2026('cohort', "msc2025") % the 2025 pilot (paths from cohortConfig)
 %
 % OPTIONS:
+%   cohort             - "msc2026" (default, N=48) or "msc2025" (pilot); all
+%                        folders and session exclusions come from cohortConfig
 %   limitedRun         - logical, run only first complete participant (default: false)
 %   participantID      - string, run specific participant (overrides limitedRun)
 %   minSessions        - minimum sessions required (default: 6; see docs/DesignNotes.md
@@ -57,6 +60,7 @@ function [allResults, participantSummary] = runAnalysis_2026(options)
 % d.s.fraser@bham.ac.uk
 
 arguments
+    options.cohort (1,1) string = "msc2026"
     options.limitedRun logical = false
     options.participantID string = ""
     options.minSessions double = 6
@@ -74,11 +78,12 @@ tic;
 
 %% Setup paths
 scriptDir = fileparts(mfilename('fullpath'));
-projectRoot = fileparts(fileparts(scriptDir));  % src/functions -> src -> root
 addpath(scriptDir);
 
-dataPath = fullfile(projectRoot, 'data', 'raw', 'automatic');
-processedPath = fullfile(projectRoot, 'data', 'processed');
+C = cohortConfig(options.cohort);   % single source of truth for folders and exclusions
+dataPath = C.raw;
+processedPath = C.proc;
+fprintf('Cohort: %s (%s)\nRaw: %s\nOutput: %s\n', C.name, C.label, dataPath, processedPath);
 if options.saveResults   % fail now, not after the run, if writetable is broken (join.m shadow)
     probe = [tempname '.csv']; writeTableVerified(table(1, 'VariableNames', {'probe'}), probe); delete(probe);
 end
@@ -103,6 +108,18 @@ for pIdx = 1:length(participants)
     sessionFiles = dir(fullfile(pPath, '*tracingSection.csv'));
     sessionFiles = sessionFiles(~contains({sessionFiles.name}, '-enhanced') & ...
                                 ~contains({sessionFiles.name}, '-trajectories'));
+    % Cohort-level session exclusions (cohortConfig), e.g. an aborted session: logged, never silent
+    exStems = C.sessionExclude.Session(C.sessionExclude.ID == pID);
+    if ~isempty(exStems)
+        drop = ismember(erase(string({sessionFiles.name}), " tracingSection.csv"), exStems);
+        for k = find(drop)
+            fprintf('%s: excluding session %s (%s)\n', pID, sessionFiles(k).name, ...
+                C.sessionExclude.Reason(C.sessionExclude.ID == pID & C.sessionExclude.Session == erase(string(sessionFiles(k).name), " tracingSection.csv")));
+        end
+        assert(sum(drop) == numel(exStems), 'runAnalysis:sessionExcludeMissing', ...
+            '%s: cohortConfig excludes %d session(s) but %d were found', pID, numel(exStems), sum(drop));
+        sessionFiles = sessionFiles(~drop);
+    end
     rawSessionCount = length(sessionFiles);
 
     if rawSessionCount >= options.minSessions
@@ -280,7 +297,8 @@ if options.saveResults
     end
 
     matFile = fullfile(processedPath, sprintf('trial_level_results%s_%s.mat', suffix, timestamp));
-    save(matFile, 'allResults', 'participantSummary', 'participantInfo');
+    cohortName = C.name;
+    save(matFile, 'allResults', 'participantSummary', 'participantInfo', 'cohortName');
     fprintf('\nSaved: %s\n', matFile);
 
     csvFile = fullfile(processedPath, sprintf('trial_level_results%s_%s.csv', suffix, timestamp));

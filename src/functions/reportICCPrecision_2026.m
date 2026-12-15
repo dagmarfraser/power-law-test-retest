@@ -21,14 +21,15 @@ function out = reportICCPrecision_2026(options)
 % d.s.fraser@bham.ac.uk
 
 arguments
+    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
     options.iccFile string = ""
     options.pilotFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.targetWidths (1,:) double {mustBePositive} = [0.10 0.15 0.20]
     options.alpha (1,1) double = 0.05
 end
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));   % Analysis_2026
-proc = fullfile(root, 'data', 'processed');
+Co = cohortConfig(options.cohort); root = Co.root;   % Analysis_2026
+proc = Co.proc;
 if options.iccFile == ""
     d = dir(fullfile(proc, 'icc_results_2*.csv')); [~, i] = max([d.datenum]);
     options.iccFile = string(fullfile(proc, d(i).name));

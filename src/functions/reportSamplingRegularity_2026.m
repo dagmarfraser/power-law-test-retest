@@ -21,13 +21,16 @@ function out = reportSamplingRegularity_2026(options)
 % FAILS LOUDLY if no raw files are found or a trial has no shape in its metadata.
 % d.s.fraser@bham.ac.uk
 arguments
-    options.excludeIDs double = [101 102 214]
+    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.excludeIDs double = NaN   % NaN = the cohort's non-completers from cohortConfig (msc2026: 101 102 214)
     options.minSamples (1,1) double {mustBePositive} = 240
 end
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-rawDir = fullfile(root, 'data', 'raw', 'automatic');
+Co = cohortConfig(options.cohort); root = Co.root;
+rawDir = Co.raw;
 f = dir(fullfile(rawDir, 'ID*', '*tracingSection-enhanced.csv'));
 assert(~isempty(f), 'samplingRegularity:noData', 'No -enhanced.csv files under %s', rawDir);
+if isscalar(options.excludeIDs) && isnan(options.excludeIDs), options.excludeIDs = Co.excludedIDs; end   % the cohort's non-completers
+f = f(~ismember(string({f.name}), Co.sessionExclude.Session + " tracingSection-enhanced.csv"));   % cohort session exclusions
 fs = 240; edgeClip = 50; names = ["phi=0.4", "phi=0.8", "Ellipse", "Square", "Cursive"];
 vn = {'ParticipantID', 'File', 'TrialNum', 'Shape', 'nIntervals', 'n4ms', 'n5ms', 'n0ms', 'nNegative', 'nOther', 'impliedHz', 'residSD_ms', 'residMax_ms'};
 parts = cell(numel(f), 1);
@@ -71,7 +74,7 @@ for s = 1:numel(grp)
 end
 S = cell2table(vertcat(rows{:}), 'VariableNames', {'Shape', 'nTrials', 'nIntervals', 'pct4ms', 'pct5ms', 'pct0ms', 'pctNegative', 'pctOther', ...
     'meanOf4and5_ms', 'nTrialsWithHz', 'impliedHz_median', 'impliedHz_min', 'impliedHz_max', 'residSD_ms_median', 'residMax_ms_max'});
-proc = fullfile(root, 'data', 'processed'); ts = char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'));
+proc = Co.proc; ts = char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'));
 fJ = fullfile(proc, sprintf('samplingRegularity_trials_%s.csv', ts)); fS = fullfile(proc, sprintf('samplingRegularity_summary_%s.csv', ts));
 writeTableVerified(J, fJ); writeTableVerified(S, fS);
 fprintf('Sampling regularity within strokes, %d participants (expected for 240 Hz at 1 ms stamps: 83.33%% 4 ms, 16.67%% 5 ms, mean 4.1667 ms)\n', numel(unique(J.ParticipantID)));

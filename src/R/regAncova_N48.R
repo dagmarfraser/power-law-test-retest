@@ -21,6 +21,7 @@
 # beside partial eta^2 (the registration states f = 0.5 as its effect-size criterion).
 # These are in addition to, not instead of, the pre-declared primary run above.
 # Run from the repo root or src/:  Rscript src/R/regAncova_N48.R
+# Pilot (N=61, exploratory; the registrations cover the 2026 study only): COHORT=msc2025 Rscript src/R/regAncova_N48.R
 
 suppressPackageStartupMessages({
   library(lme4); library(lmerTest); library(emmeans); library(dplyr); library(ggplot2)
@@ -41,15 +42,16 @@ set.seed(20261122)
 
 root <- findRepoRoot(scriptDir)
 d    <- loadHandoverWithScores(root)
-od   <- makeOutDir(root, "regAncova_N48")
+od   <- makeOutDir(root, "regAncova")
 
 # ---- 1. Cell means, complete-design check (fail loud) -------------------------------------
 cells <- d |>
   group_by(ParticipantID, ShapeName, Visit) |>
   summarise(Beta = mean(Beta_SG6_IRLS, na.rm = TRUE), nTrials = sum(!is.na(Beta_SG6_IRLS)),
             CATI_Total = first(CATI_Total), M_EDL_Total = first(M_EDL_Total), .groups = "drop")
-if (nrow(cells) != 48 * 5 * 2 || anyNA(cells$Beta) || any(cells$nTrials == 0))
-  stop(sprintf("Incomplete design: %d cells (expect 480), %d NA means", nrow(cells), sum(is.na(cells$Beta))))
+nP <- nlevels(d$ParticipantID)
+if (nrow(cells) != nP * 5 * 2 || anyNA(cells$Beta) || any(cells$nTrials == 0))
+  stop(sprintf("Incomplete design: %d cells (expect %d), %d NA means", nrow(cells), nP * 10, sum(is.na(cells$Beta))))
 cells$ShapeName <- factor(cells$ShapeName, levels = unname(SHAPES))
 pc <- cells[!duplicated(cells$ParticipantID), "CATI_Total"][[1]]
 cells$CATI_c <- cells$CATI_Total - mean(pc)
@@ -69,7 +71,7 @@ normRows <- cells |>
 normRows$note <- "KS uses estimated mean/sd (no Lilliefors correction): conservative, read with Shapiro-Wilk"
 writeChecked(normRows, file.path(od, "normality_cellMeans.csv"))
 p <- ggplot(cells, aes(Beta)) + geom_histogram(bins = 15) + facet_grid(Visit ~ ShapeName, scales = "free_x") +
-  labs(title = "Beta cell means by shape and visit (N=48)", x = "Beta_SG6_IRLS")
+  labs(title = paste0("Beta cell means by shape and visit (", CO$tag, ")"), x = "Beta_SG6_IRLS")
 ggsave(file.path(od, "hist_cellMeans.png"), p, width = 11, height = 4.5, dpi = 150)
 
 # ---- 3. The ANCOVA, run for a given data set / outcome -------------------------------------

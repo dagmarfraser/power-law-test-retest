@@ -1,4 +1,4 @@
-function out = refreshDownstream_2026()
+function out = refreshDownstream_2026(cohort)
 % refreshDownstream_2026 - Re-run every output that runN48_2026 does not cover
 %
 % The second half of the re-run checklist (docs/PublicationTodo.md), in order:
@@ -9,25 +9,27 @@ function out = refreshDownstream_2026()
 % after runN48_2026('stage','all'). Stops on the first error (no partial
 % silent refresh). Records which trial/ICC files it used, and when each step finished.
 %
+% cohort: "msc2026" (default) or "msc2025" (pilot); every step reads and writes that
+% cohort's folders (cohortConfig).
+%
 % Long: run in the console (or via parfeval), not through the MCP.
 %
 % d.s.fraser@bham.ac.uk
 
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-proc = fullfile(root, 'data', 'processed');
-fig = fullfile(root, 'figures');
+if nargin < 1, cohort = "msc2026"; end
+Co = cohortConfig(cohort); proc = Co.proc; fig = Co.fig;
 out.trialFile = newest(proc, 'trial_level_results_2*.csv');
 out.iccFile = newest(proc, 'icc_results_2*.csv');
-fprintf('refreshDownstream_2026 using %s and %s\n', out.trialFile, out.iccFile);
+fprintf('refreshDownstream_2026 (%s) using %s and %s\n', Co.name, out.trialFile, out.iccFile);
 note = @(s) fprintf('[%s] %s done\n', datestr(now, 'HH:MM:SS'), s);
 
-q = mergeQuestionnaires_2026(root);                         note('mergeQuestionnaires_2026');
+q = mergeQuestionnaires_2026(Co.name);                         note('mergeQuestionnaires_2026');
 out.trait = analyseTraitKinematics_2026(q.merged, proc, fig);   note('analyseTraitKinematics_2026');
-out.stability = reportStability_2026(root);                 note('reportStability_2026');
-out.shape5 = diagnoseShapeStability_2026(5, root);          note('diagnoseShapeStability_2026(5)');
-out.robustness = reportPipelineRobustness_2026(root);       note('reportPipelineRobustness_2026');
-[out.theta, out.iccSymmetry] = reportNoteEvidence_2026();  note('reportNoteEvidence_2026');
-generateFigures_2026();                                     note('generateFigures_2026');
+out.stability = reportStability_2026(Co.name);                 note('reportStability_2026');
+out.shape5 = diagnoseShapeStability_2026(5, Co.name);          note('diagnoseShapeStability_2026(5)');
+out.robustness = reportPipelineRobustness_2026(Co.name);       note('reportPipelineRobustness_2026');
+[out.theta, out.iccSymmetry] = reportNoteEvidence_2026('cohort', Co.name);  note('reportNoteEvidence_2026');
+generateFigures_2026('cohort', Co.name);                                     note('generateFigures_2026');
 end
 
 function f = newest(folder, pattern)
