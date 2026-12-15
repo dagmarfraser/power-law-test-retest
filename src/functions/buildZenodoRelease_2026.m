@@ -40,6 +40,7 @@ arguments
     options.allowNoConsent (1,1) logical = false
 end
 C = cohortConfig(options.cohort);
+hw = strtrim(regexprep(C.handwritingItem, '\s*\([^)]*\d{4}[^)]*\)', ''));   % drop provenance notes, e.g. "(Dagmar, 2026-12-15)"
 proc = C.proc; if options.proc ~= "", proc = char(options.proc); end
 if options.outDir == "", options.outDir = fullfile(C.root, 'data_release', "zenodo_" + C.name + "_" + string(datetime('now', 'Format', 'yyyyMMdd_HHmmss'))); end
 outDir = char(options.outDir); assert(~isfolder(outDir), 'zenodo:exists', '%s already exists.', outDir); mkdir(outDir);
@@ -121,37 +122,19 @@ if C.questionnaireFormat == "subscales", caveats = caveats + " CATI subscale lab
 
 exportNearRaw_2026(S, P, C.raw, fullfile(outDir, 'near_raw'));
 exportMotionBIDS_2026(S, P, Q, C.raw, fullfile(outDir, 'motion_bids'), license=options.license, authors=options.authors, ...
-    demographics=linked, handwritingItem=C.handwritingItem, label=C.label);
+    demographics=linked, handwritingItem=hw, label=C.label);
 exportDataRelease_2026(outDir=fullfile(outDir, 'derived'), proc=proc, label=C.label, idMap=map, caveats=caveats);
-
-%% Identifier scan: every text file (large per-sample streams by their first lines)
-f = dir(fullfile(outDir, '**', '*.*')); f = f(~[f.isdir]); bad = strings(0, 1);
-re = '[A-Za-z]:\\|/Users/|Dropbox|[\w.+-]+@[\w-]+\.\w+|\d{1,2}-[A-Z][a-z]{2}-\d{4}|\d{4}-\d{2}-\d{2}|USER:|DATE:';
-if options.recodeIDs && min(origIDs) >= 10000          % long recruitment IDs: must not appear anywhere
-    re = [re '|(?<![\d.])(' strjoin(string(origIDs), '|') ')(?![\d.])'];
-end
-for i = 1:numel(f)
-    p = fullfile(f(i).folder, f(i).name);
-    if ~isempty(regexp(f(i).name, '\d{4}-\d{2}-\d{2}|ID\d', 'once')), bad(end+1) = string(p); continue; end %#ok<AGROW>
-    if endsWith(f(i).name, {'_samples.csv', '_motion.tsv'})
-        fid = fopen(p); t = [fgetl(fid) newline fgetl(fid)]; fclose(fid);
-    elseif endsWith(f(i).name, {'.csv', '.tsv', '.json', '.md'}) || f(i).name == "README", t = fileread(p);
-    else, continue
-    end
-    h = regexp(t, re, 'match', 'once'); if ~isempty(h), bad(end+1) = string(p) + " (" + h + ")"; end %#ok<AGROW>
-end
-assert(isempty(bad), 'zenodo:identifying', 'Identifying text left in:\n%s', strjoin(bad, newline));
 
 %% README + MANIFEST
 nA = nnz(P.IncludedInAnalysis);
 wText = "No sessions withheld.";
-if height(W), wText = sprintf("%d session(s) withheld: ", height(W)) + strjoin(unique(W.Reason), "; "); end
+if height(W), wText = sprintf("%d session(s) withheld (listed in cohortConfig.sessionExclude, e.g. an aborted session; not part of the analysed sample).", height(W)); end
 L = ["# Speed-curvature power law, " + C.label + ": data release", "", banner, "", ...
     sprintf("%d participants recorded; %d with complete data (3 sessions at each of 2 visits) are analysed. ", height(P), nA) + ...
     "The rest are released for checking and are flagged `included_in_analysis = false` with the reason in every participant table.", "", ...
     "Participants carry release numbers (sub-001 ...) that are not linked to any recruitment ID. Real dates are removed: sessions carry days since the participant's first session. " + wText, "", ...
     consentText, "", ...
-    "Shapes: phi = 0.4, phi = 0.8, Ellipse, Square, and a handwriting item (" + C.handwritingItem + ").", "", ...
+    "Shapes: phi = 0.4, phi = 0.8, Ellipse, Square, and a handwriting item: " + hw + ".", "", ...
     "- `near_raw/`: the iPad files as recorded (one samples and one trials CSV per session; x, y in UIKit points, 5.209 points/mm; Apple Pencil pressure, tilt and rotation kept). `sessions.csv` maps sessions to visit/run.", ...
     "- `motion_bids/`: the same samples as a Motion-BIDS dataset (BIDS 1.10): positions in mm, a run clock, pressure, tilt, rotation, touch type; events per trial; questionnaires in `phenotype/`.", ...
     "- `derived/`: the analysis outputs (analysed participants only), produced by https://github.com/dagmarfraser/power-law-test-retest.", ...
@@ -164,6 +147,24 @@ for i = 1:numel(f)
     M(end+1) = sprintf('| `%s` | %d | %s |', strrep(erase(p, [outDir filesep]), '\', '/'), f(i).bytes, md5(p)); %#ok<AGROW>
 end
 writelines(M, fullfile(outDir, 'MANIFEST.md'));
+%% Identifier scan: every text file (large per-sample streams by their first lines)
+f = dir(fullfile(outDir, '**', '*.*')); f = f(~[f.isdir]); bad = strings(0, 1);
+re = '[A-Za-z]:\\|/Users/|Dropbox|[\w.+-]+@[\w-]+\.\w+|\d{1,2}[- ][A-Z][a-z]{2,8}[- ]\d{4}|[A-Z][a-z]{2,8} \d{1,2},? \d{4}|\d{4}-\d{2}-\d{2}|USER:|DATE:';
+if options.recodeIDs && min(origIDs) >= 10000          % long recruitment IDs: must not appear anywhere
+    re = [re '|(?<![\d.])(' char(strjoin(string(origIDs), '|')) ')(?![\d.])'];
+end
+for i = 1:numel(f)
+    p = fullfile(f(i).folder, f(i).name);
+    if ~isempty(regexp(f(i).name, '\d{4}-\d{2}-\d{2}|ID\d', 'once')), bad(end+1, 1) = string(p); continue; end %#ok<AGROW>
+    if endsWith(f(i).name, {'_samples.csv', '_motion.tsv'})
+        fid = fopen(p); t = [fgetl(fid) newline fgetl(fid)]; fclose(fid);
+    elseif endsWith(f(i).name, {'.csv', '.tsv', '.json', '.md'}) || f(i).name == "README", t = fileread(p);
+    else, continue
+    end
+    h = regexp(t, re, 'match', 'once'); if ~isempty(h), bad(end+1, 1) = string(p) + " (" + h + ")"; end %#ok<AGROW>
+end
+assert(isempty(bad), 'zenodo:identifying', 'Identifying text left in:\n%s', strjoin(bad, newline));
+
 out = struct('outDir', outDir, 'cohort', C.name, 'nParticipants', height(P), 'nAnalysed', nA, 'nSessions', height(S), ...
     'nWithheldSessions', height(W), 'GB', sum([f.bytes]) / 1e9, 'withheld', withheld);
 fprintf('Zenodo release (%s) staged, NOT uploaded: %d participants (%d analysed), %d sessions, %.2f GB in %s\n', ...
