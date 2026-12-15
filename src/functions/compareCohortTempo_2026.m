@@ -103,7 +103,7 @@ txt(end+1) = sprintf('  cohort effect adjusted for log tempo %s; CIs excluding 0
 txt(end+1) = sprintf('  V2-V1 tempo change: %s %+.1f%% to %+.1f%%, %s %+.1f%% to %+.1f%%', options.cohorts(1), 100*min(T.shiftLogTempoA), 100*max(T.shiftLogTempoA), options.cohorts(2), 100*min(T.shiftLogTempoB), 100*max(T.shiftLogTempoB));
 txt(end+1) = sprintf('  V2-V1 shift left over after tempo, CIs excluding 0: %s %d of 4, %s %d of 4', options.cohorts(1), xs("shiftLeftOverA"), options.cohorts(2), xs("shiftLeftOverB"));
 txt = [txt(:); ""; "Sources:"; src(:)];
-outDir = fullfile(cohortConfig().proc, 'cohortCompare');
+outDir = fullfile(cohortConfig("cohort2026").proc, 'cohortCompare');
 if ~isfolder(outDir), mkdir(outDir); end
 stem = fullfile(outDir, sprintf('cohortTempo_%s_vs_%s_%s', options.cohorts(1), options.cohorts(2), char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'))));
 writeTableVerified(T, [stem '.csv']); writelines(txt, [stem '.txt']);

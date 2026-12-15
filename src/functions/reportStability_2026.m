@@ -1,4 +1,4 @@
-function out = reportStability_2026(rootDir, param)
+function out = reportStability_2026(cohort, param)
 % reportStability_2026 - Test-retest agreement and individual-level stability
 %
 % Reproduces, from the saved trial-level and ICC results, the tables behind
@@ -16,7 +16,7 @@ function out = reportStability_2026(rootDir, param)
 % n is taken from the data; nothing assumes a participant count.
 %
 % INPUTS (both optional)
-%   rootDir  Analysis_2026 folder or cohort name ("cohort2026" default, "cohort2025" 2025 cohort; via cohortConfig)
+%   cohort  "cohort2026" (default) or "cohort2025" (cohortConfig; a folder path is no longer accepted)
 %   param    outcome column (default 'Beta_SG6_IRLS')
 %
 % Writes three timestamped, header-verified CSVs to data/processed/:
@@ -28,9 +28,9 @@ function out = reportStability_2026(rootDir, param)
 % participant x visit x shape cell is missing, or if there are not exactly
 % two visits.
 
-if nargin < 1, rootDir = ""; end
+if nargin < 1, cohort = "cohort2026"; end
 if nargin < 2 || isempty(param),   param   = 'Beta_SG6_IRLS'; end
-procDir = cohortConfig(rootDir).proc;
+procDir = cohortConfig(cohort).proc;
 tlFile  = latestFile(procDir,'trial_level_results_*.csv');
 iccFile = latestFile(procDir,'icc_results_*.csv');
 T = readtable(tlFile,  'VariableNamingRule','preserve');
