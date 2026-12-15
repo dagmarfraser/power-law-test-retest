@@ -13,7 +13,7 @@ function out = reportShiftTOST_2026(options)
 % FAILS LOUDLY if no trial file, a participant x visit x shape cell is missing, or visits are not 2.
 
 arguments
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.trialFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.margin (1,1) double {mustBePositive} = 0.03

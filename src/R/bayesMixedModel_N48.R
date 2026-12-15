@@ -9,7 +9,7 @@
 # tables saved to reports/R/<timestamp>/.
 # Run from the repo root or src/:  Rscript src/R/bayesMixedModel_N48.R [shapes...]
 #   e.g. Rscript src/R/bayesMixedModel_N48.R ellipse square   (default: the 4 templated shapes)
-# Pilot (N=61): COHORT=msc2025 Rscript src/R/bayesMixedModel_N48.R ...  (fits cached per cohort)
+# 2025 cohort (N=61): COHORT=cohort2025 Rscript src/R/bayesMixedModel_N48.R ...  (fits cached per cohort)
 
 suppressPackageStartupMessages({ library(dplyr); library(brms) })
 # Folder of this script: from Rscript --file=, else search up from getwd() for src/R
@@ -27,7 +27,7 @@ source(file.path(scriptDir, "loadHandoverWithScores.R"))
 
 root <- findRepoRoot(scriptDir)
 d    <- loadHandoverWithScores(root)
-PERSON_VARS <- attr(d, "personVars")   # pilot: CATI and M-EDL totals only
+PERSON_VARS <- attr(d, "personVars")   # 2025 cohort: CATI and M-EDL totals only
 od   <- makeOutDir(root, "bayesMixedModel")
 fitDir <- file.path(rOutRoot(root), "brms_fits")   # per cohort: one cohort never reuses the other's fits
 dir.create(fitDir, showWarnings = FALSE, recursive = TRUE)

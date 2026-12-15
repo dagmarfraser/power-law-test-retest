@@ -7,7 +7,7 @@
 # reliability added; Spearman beside Pearson; Holm also across all shapes; figures and
 # tables saved to reports/R/<timestamp>/.
 # Run from the repo root or src/:  Rscript src/R/mixedModel_N48.R
-# Pilot (N=61):                     COHORT=msc2025 Rscript src/R/mixedModel_N48.R
+# 2025 cohort (N=61):                     COHORT=cohort2025 Rscript src/R/mixedModel_N48.R
 
 suppressPackageStartupMessages({
   library(lme4); library(lmerTest); library(dplyr); library(ggplot2); library(tidyr)
@@ -27,7 +27,7 @@ source(file.path(scriptDir, "loadHandoverWithScores.R"))
 
 root <- findRepoRoot(scriptDir)
 d    <- loadHandoverWithScores(root)
-PERSON_VARS <- attr(d, "personVars")   # pilot: CATI and M-EDL totals only
+PERSON_VARS <- attr(d, "personVars")   # 2025 cohort: CATI and M-EDL totals only
 od   <- makeOutDir(root, "mixedModel")
 
 varRows <- list(); fixRows <- list(); cmpRows <- list(); corRows <- list()
@@ -59,7 +59,7 @@ for (tag in names(SHAPES)) {
     RelVisitMean = round(v[["person"]] / (v[["person"]] + v[["personVisit"]] +
                          v[["personSession"]] / 3 + v[["trial"]] / nT), 4),
     Note = ifelse(shape == "Cursive", paste("handwriting item, not templated:",
-                  if (CO$name == "msc2025") "llll" else "fixed phrase (Claims C7)"), ""))
+                  if (CO$name == "cohort2025") "llll" else "fixed phrase (Claims C7)"), ""))
 
   for (nm in c("main", "interaction")) {
     cf <- as.data.frame(coef(summary(if (nm == "main") m_main else m_int)))

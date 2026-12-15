@@ -24,7 +24,7 @@ function out = reportTempoDeviationControl_2026(options)
 %   or the full adjustment does not reproduce the newest semReliability CSV of this run.
 % d.s.fraser@bham.ac.uk
 arguments
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.trialFile string = ""
     options.tempoFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"

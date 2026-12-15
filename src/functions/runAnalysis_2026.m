@@ -7,10 +7,10 @@ function [allResults, participantSummary] = runAnalysis_2026(options)
 %   runAnalysis_2026('participantID', 'ID112321')  % Specific participant
 %   runAnalysis_2026('exactSessionsOnly', true)  % Skip ambiguous-count participants (e.g. ID103, ID212)
 %   runAnalysis_2026('useParfor', true)   % Parallelise across participants
-%   runAnalysis_2026('cohort', "msc2025") % the 2025 pilot (paths from cohortConfig)
+%   runAnalysis_2026('cohort', "cohort2025") % the 2025 cohort (paths from cohortConfig)
 %
 % OPTIONS:
-%   cohort             - "msc2026" (default, N=48) or "msc2025" (pilot); all
+%   cohort             - "cohort2026" (default, N=48) or "cohort2025" (2025 cohort); all
 %                        folders and session exclusions come from cohortConfig
 %   limitedRun         - logical, run only first complete participant (default: false)
 %   participantID      - string, run specific participant (overrides limitedRun)
@@ -60,7 +60,7 @@ function [allResults, participantSummary] = runAnalysis_2026(options)
 % d.s.fraser@bham.ac.uk
 
 arguments
-    options.cohort (1,1) string = "msc2026"
+    options.cohort (1,1) string = "cohort2026"
     options.limitedRun logical = false
     options.participantID string = ""
     options.minSessions double = 6

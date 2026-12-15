@@ -11,7 +11,7 @@ function C = compareMDCThresholds_2026(semFile, cohort)
 %
 % Writes data/processed/mdcThresholdComparison_<ts>.csv beside semFile.
 % USAGE: C = compareMDCThresholds_2026();   % newest semReliability_N<n>_*.csv (n from cohortN)
-%        C = compareMDCThresholds_2026([], "msc2025");   % pilot cohort (cohortConfig)
+%        C = compareMDCThresholds_2026([], "cohort2025");   % 2025 cohort (cohortConfig)
 % d.s.fraser@bham.ac.uk
 
 if nargin < 2, cohort = ""; end

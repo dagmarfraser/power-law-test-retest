@@ -16,7 +16,7 @@ function out = reportStability_2026(rootDir, param)
 % n is taken from the data; nothing assumes a participant count.
 %
 % INPUTS (both optional)
-%   rootDir  Analysis_2026 folder or cohort name ("msc2026" default, "msc2025" pilot; via cohortConfig)
+%   rootDir  Analysis_2026 folder or cohort name ("cohort2026" default, "cohort2025" 2025 cohort; via cohortConfig)
 %   param    outcome column (default 'Beta_SG6_IRLS')
 %
 % Writes three timestamped, header-verified CSVs to data/processed/:

@@ -1,8 +1,8 @@
 function out = compareCohortTempo_2026(options)
-% compareCohortTempo_2026 - Is the between-cohort beta difference (and the pilot's practice effect) tempo?
+% compareCohortTempo_2026 - Is the between-cohort beta difference (and the 2025 cohort's practice effect) tempo?
 %
-% EXPLORATORY sensitivity analysis between two cohorts (default msc2025 pilot vs msc2026),
-% asked by Dagmar 2026-12-15 after compareCohortResults_2026 showed the pilot with higher
+% EXPLORATORY sensitivity analysis between two cohorts (default cohort2025 vs cohort2026),
+% asked by Dagmar 2026-12-15 after compareCohortResults_2026 showed the 2025 cohort with higher
 % mean beta and a V2 > V1 shift on the curved shapes. Cohorts are compared, not pooled:
 % each cohort's own reliability numbers stay in its own files. Templated shapes 1-4 only
 % (Cursive has no tempo by design, and its item differs between cohorts).
@@ -14,8 +14,8 @@ function out = compareCohortTempo_2026(options)
 %     trial log(tempo) (the reportSEMReliability_2026 estimator, per cohort). Beta
 %     difference expected from tempo = b x (log tempo difference); the rest is "left over".
 %     b used = mean of the two cohorts' b; each cohort's b is also reported.
-%  C  Between-person route: participant mean beta ~ 1 + Pilot + logTempo (OLS); cohort
-%     coefficient unadjusted vs adjusted, and the Pilot x logTempo interaction (parallel
+%  C  Between-person route: participant mean beta ~ 1 + C2025 + logTempo (OLS); cohort
+%     coefficient unadjusted vs adjusted, and the C2025 x logTempo interaction (parallel
 %     slopes check).
 %  D  Within-cohort practice effect: V2-V1 beta shift, tempo shift, shift from tempo
 %     (own b) and shift left over (reproduces reportSEMReliability_2026's AdjBetaShift).
@@ -27,7 +27,7 @@ function out = compareCohortTempo_2026(options)
 % USAGE: out = compareCohortTempo_2026();
 % d.s.fraser@bham.ac.uk
 arguments
-    options.cohorts (1,2) string = ["msc2025" "msc2026"]
+    options.cohorts (1,2) string = ["cohort2025" "cohort2026"]
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.nBoot (1,1) double {mustBeInteger, mustBePositive} = 5000
     options.seed (1,1) double = 20261215
@@ -80,7 +80,7 @@ for s = 1:4
     f = @(v) sprintf('%+.4f [%+.4f, %+.4f]', v);
     txt(end+1) = ""; %#ok<AGROW>
     txt(end+1) = sprintf('%s', shapeNames(s)); %#ok<AGROW>
-    txt(end+1) = sprintf('  A  mean beta %.4f vs %.4f; difference %s; tempo %+.1f%% [%+.1f, %+.1f] (pilot faster if +)', ...
+    txt(end+1) = sprintf('  A  mean beta %.4f vs %.4f; difference %s; tempo %+.1f%% [%+.1f, %+.1f] (2025 cohort faster if +)', ...
         o.MeanBetaA, o.MeanBetaB, f(g("dBeta")), 100*(exp(g("dLogTempo")) - 1)); %#ok<AGROW>
     txt(end+1) = sprintf('  B  within-person slope b: %s %.4f [%.4f, %.4f], %s %.4f [%.4f, %.4f]; expected from tempo %s; left over %s (%.0f%% of the difference explained)', ...
         options.cohorts(1), g("bA"), options.cohorts(2), g("bB"), f(g("dBetaFromTempo")), f(g("dBetaLeftOver")), 100*o.dBetaFromTempo/o.dBeta); %#ok<AGROW>
@@ -122,8 +122,8 @@ for k = 1:2
 end
 dBeta = mean(mb{1}) - mean(mb{2}); dL = mean(ml{1}) - mean(ml{2});
 bBar = mean(b); fromT = bBar * dL;
-y = [mb{1}; mb{2}]; pilot = [ones(numel(mb{1}), 1); zeros(numel(mb{2}), 1)]; lt = [ml{1}; ml{2}] - mean([ml{1}; ml{2}]);
-c1 = [ones(size(y)) pilot] \ y; c2 = [ones(size(y)) pilot lt] \ y; c3 = [ones(size(y)) pilot lt pilot.*lt] \ y;
+y = [mb{1}; mb{2}]; c2025 = [ones(numel(mb{1}), 1); zeros(numel(mb{2}), 1)]; lt = [ml{1}; ml{2}] - mean([ml{1}; ml{2}]);
+c1 = [ones(size(y)) c2025] \ y; c2 = [ones(size(y)) c2025 lt] \ y; c3 = [ones(size(y)) c2025 lt c2025.*lt] \ y;
 v = [mean(mb{1}), mean(mb{2}), dBeta, dL, b(1), b(2), fromT, dBeta - fromT, c1(2), c2(2), c2(3), c3(4), ...
      sh(1), shl(1), b(1)*shl(1), sh(1) - b(1)*shl(1), sh(2), shl(2), b(2)*shl(2), sh(2) - b(2)*shl(2)];
 end

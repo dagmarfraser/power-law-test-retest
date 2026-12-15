@@ -6,41 +6,41 @@ function C = cohortConfig(cohort)
 % on either cohort. Added 2026-12-15 (Dagmar: "deal with the hardcoded
 % elements more elegantly ... with a switch").
 %
-%   msc2026  (default) the MSc test-retest study, final N=48. Paths exactly as
+%   cohort2026  (default) the MSc test-retest study, final N=48. Paths exactly as
 %            before the switch existed, so every N=48 output stays where it was.
-%   msc2025  the 2025 pilot (analysis_2025, N=61 complete). Raw data are read
+%   cohort2025  the 2025 cohort (analysis_2025, N=61 complete). Raw data are read
 %            IN PLACE from ../analysis_2025/data2025/automatic (never copied);
-%            every output goes to data/processed/msc2025/ and figures/msc2025/,
+%            every output goes to data/processed/cohort2025/ and figures/cohort2025/,
 %            so the "newest file" look-ups of one cohort never see the other.
 %
 % Same rig and shape protocol in both (iPad16,5, 5.209 points/mm, shapes 1-4).
 % The handwriting item (ShapeType 5, "Cursive") differs: see C.handwritingItem.
 % Report the cohorts separately; never pool them.
 %
-% INPUT  cohort: "msc2026" (default, also "" or missing), "msc2025", or a
-%        project root folder (old rootDir callers; msc2026 layout under it).
+% INPUT  cohort: "cohort2026" (default, also "" or missing), "cohort2025", or a
+%        project root folder (old rootDir callers; cohort2026 layout under it).
 % OUTPUT struct with fields
 %   name, label, root, raw, proc, fig, reports, questionnaireFile,
 %   questionnaireFormat ("subscales" | "totals"), handwritingItem,
 %   excludedIDs (non-completers among the raw folders), sessionExclude
 %   (table: ID, Session stem, Reason), isDefault.
 %
-% USAGE  C = cohortConfig();  C = cohortConfig("msc2025");
+% USAGE  C = cohortConfig();  C = cohortConfig("cohort2025");
 % d.s.fraser@bham.ac.uk
 
-if nargin < 1 || isempty(cohort), cohort = "msc2026"; end
+if nargin < 1 || isempty(cohort), cohort = "cohort2026"; end
 cohort = string(cohort);
 root = fileparts(fileparts(fileparts(mfilename('fullpath'))));   % src/functions -> src -> Analysis_2026
 
 layoutRoot = root;
 if isfolder(cohort)                       % backwards compatibility: callers that pass rootDir
-    layoutRoot = char(cohort); cohort = "msc2026";
+    layoutRoot = char(cohort); cohort = "cohort2026";
 end
 
 noExclusions = table(strings(0, 1), strings(0, 1), strings(0, 1), 'VariableNames', {'ID', 'Session', 'Reason'});
 switch cohort
-    case "msc2026"
-        C.name = "msc2026";
+    case "cohort2026"
+        C.name = "cohort2026";
         C.label = "MSc 2026 test-retest (N=48 final)";
         C.root = layoutRoot;
         C.raw = fullfile(layoutRoot, 'data', 'raw', 'automatic');
@@ -53,14 +53,14 @@ switch cohort
         C.excludedIDs = [101 102 214];   % non-completers (claude.md section 2)
         C.sessionExclude = noExclusions;
         C.isDefault = true;
-    case "msc2025"
-        C.name = "msc2025";
-        C.label = "MSc 2025 pilot (analysis_2025)";
+    case "cohort2025"
+        C.name = "cohort2025";
+        C.label = "2025 cohort (analysis_2025, N=61)";
         C.root = root;
         C.raw = fullfile(fileparts(root), 'analysis_2025', 'data2025', 'automatic');
-        C.proc = fullfile(root, 'data', 'processed', 'msc2025');
-        C.fig = fullfile(root, 'figures', 'msc2025');
-        C.reports = fullfile(root, 'reports', 'msc2025');
+        C.proc = fullfile(root, 'data', 'processed', 'cohort2025');
+        C.fig = fullfile(root, 'figures', 'cohort2025');
+        C.reports = fullfile(root, 'reports', 'cohort2025');
         % Totals only (ID, CATI Total, MEDL Total are the only columns read; the sheet's old betas are ignored).
         C.questionnaireFile = fullfile(fileparts(root), 'analysis_2025', 'Copy of Results - CATI, M-EDL & Betas.xlsx');
         C.questionnaireFormat = "totals";
@@ -73,7 +73,7 @@ switch cohort
         C.excludedIDs = nonCompleters(C.raw, C.sessionExclude);
         C.isDefault = false;
     otherwise
-        error('cohortConfig:unknown', 'Unknown cohort "%s": use "msc2026" or "msc2025".', cohort);
+        error('cohortConfig:unknown', 'Unknown cohort "%s": use "cohort2026" or "cohort2025".', cohort);
 end
 assert(isfolder(C.raw), 'cohortConfig:noRaw', 'Raw data folder for %s not found: %s', C.name, C.raw);
 for d = {C.proc, C.fig}

@@ -1,8 +1,8 @@
 function T = compareReliabilityModels_2026(cohort)
 %% Side-by-side: ICC(A,1), ICC(3,1) (Beta_SG6_IRLS, between visit), RM-ANCOVA CATI, Bayesian CATI.
-% cohort (cohortConfig): "msc2026" (default; an old root-folder argument also means msc2026) or
-% "msc2025". Reads that cohort's newest icc_results and its R runs (reports/R for msc2026,
-% reports/msc2025/R for the pilot, tagged N<n>); writes reliabilityModelCompare_<ts>.csv to the
+% cohort (cohortConfig): "cohort2026" (default; an old root-folder argument also means cohort2026) or
+% "cohort2025". Reads that cohort's newest icc_results and its R runs (reports/R for cohort2026,
+% reports/cohort2025/R for the 2025 cohort, tagged N<n>); writes reliabilityModelCompare_<ts>.csv to the
 % cohort's reports folder. Cohort switch added 2026-12-15.
 if nargin < 1, cohort = ""; end
 Co = cohortConfig(cohort); tag = sprintf('N%d', cohortN(Co.name)); rd = fullfile(Co.reports, 'R');

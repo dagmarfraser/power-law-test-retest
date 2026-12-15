@@ -17,7 +17,7 @@ function out = plotCorridorOfStability_2026(options)
 %         out.pngFile, out.files. FAILS LOUDLY if the point-estimate ICC disagrees with computeICC.
 
 arguments
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.trialFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.nBoot (1,1) double {mustBeInteger, mustBePositive} = 2000

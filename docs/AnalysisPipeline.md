@@ -1660,16 +1660,16 @@ exportICCForPowerAnalysis(iccResults, 'parameter', 'Beta_BW_IRLS', 'iccType', 'a
 powerAnalysisICC_R();
 ```
 
-## Two cohorts: the 2025 pilot (msc2025) and the main study (msc2026) (2026-12-15)
+## Two cohorts: the 2025 cohort (cohort2025) and the 2026 cohort (cohort2026) (2026-12-15)
 
 ### Why two cohorts, and the rule
 
 The same pipeline is run on two independent cohorts, reported side by side and
-never pooled: `msc2026`, the main study (N=48, this document's other sections),
-and `msc2025`, the 2025 pilot (N=61), which has full re-use consent and is the
+never pooled: `cohort2026`, the main study (N=48, this document's other sections),
+and `cohort2025`, the 2025 cohort (N=61), which has full re-use consent and is the
 open dataset the code can be demonstrated on. Shapes 1-4, the iPad (iPad16,5 in
 every session header, 5.209 points/mm) and the instructions are the same; the
-experimenters differ. The handwriting item (shape 5) differs: the pilot wrote
+experimenters differ. The handwriting item (shape 5) differs: the 2025 cohort wrote
 four joined cursive l's ("llll"), the main study the phrase "my name is jo";
 both are fixed and untemplated. Any difference between the cohorts therefore
 confounds experimenter, recruitment period, retest interval and (for shape 5)
@@ -1680,14 +1680,14 @@ the item, and is not attributed to any one of them.
 `src/functions/cohortConfig.m` is the single place that knows each cohort's
 raw, processed, figures and reports folders, its questionnaire sheet and
 format, its non-completers and its session exclusions. Every pipeline function
-and `runPaper_2026` take a `cohort` option (default `"msc2026"`, which keeps
+and `runPaper_2026` take a `cohort` option (default `"cohort2026"`, which keeps
 every earlier path and result); `cohortN.m` derives N from a cohort's newest
-trial file for the `N<n>` file patterns. The pilot's outputs go to their own
-`data/processed/msc2025/` and `figures/msc2025/`, so no "newest file" look-up
+trial file for the `N<n>` file patterns. The 2025 cohort's outputs go to their own
+`data/processed/cohort2025/` and `figures/cohort2025/`, so no "newest file" look-up
 can pick up the other cohort.
 
 ```matlab
-runPaper_2026(stages=["core" "downstream" "reliability" "sensitivity" "checks" "cutoff" "paper"], cohort="msc2025")
+runPaper_2026(stages=["core" "downstream" "reliability" "sensitivity" "checks" "cutoff" "paper"], cohort="cohort2025")
 ```
 
 Steps that only make sense for the main study (the N=45 interim comparison and
@@ -1697,24 +1697,24 @@ are recorded as "not applicable" in the manifest rather than run.
 
 The R stage runs on either cohort (added later on 2026-12-15). The `src/R`
 scripts keep their `_N48` file names, but `loadHandoverWithScores.R` reads the
-environment variable `COHORT` (`msc2026` default, or `msc2025`), and
-`runPaper_2026` sets it. For the pilot it reads the newest
-`data/processed/msc2025/trial_level_results_*.csv` and
+environment variable `COHORT` (`cohort2026` default, or `cohort2025`), and
+`runPaper_2026` sets it. For the 2025 cohort it reads the newest
+`data/processed/cohort2025/trial_level_results_*.csv` and
 `questionnaires_CATI_MEDL_N61_*.csv` and fails unless both hold the same 61
-participants. The pilot has CATI and M-EDL totals only, so its person-level
+participants. The 2025 cohort has CATI and M-EDL totals only, so its person-level
 measures are those two totals; it has no subscales. Outputs go to
-`reports/msc2025/R/<analysis>_N61_<timestamp>/`, and the pilot's Bayesian
+`reports/cohort2025/R/<analysis>_N61_<timestamp>/`, and the 2025 cohort's Bayesian
 fits are cached in their own `brms_fits` folder. `varianceSupplementTable_N48.R`
 and `compareReliabilityModels_2026` refuse to mix runs from the two cohorts.
-The pre-registrations cover the 2026 study only, so the pilot's ANCOVA and
+The pre-registrations cover the 2026 study only, so the 2025 cohort's ANCOVA and
 mediation runs are exploratory.
 
 ```matlab
-runPaper_2026(stages=["R" "bayes"], cohort="msc2025")   % or, per script: COHORT=msc2025 Rscript src/R/mixedModel_N48.R
+runPaper_2026(stages=["R" "bayes"], cohort="cohort2025")   % or, per script: COHORT=cohort2025 Rscript src/R/mixedModel_N48.R
 ```
 
-Exclusions: pilot non-completers (fewer than 6 usable sessions) are derived
-from the folder contents, not listed. One pilot participant has an aborted
+Exclusions: 2025-cohort non-completers (fewer than 6 usable sessions) are derived
+from the folder contents, not listed. One 2025-cohort participant has an aborted
 single session about two months before their two complete visits; that session is
 excluded by name in `cohortConfig` and the exclusion is printed by
 `runAnalysis_2026`.
@@ -1725,10 +1725,10 @@ estimates exactly (`diffRunOutputs_2026`); the only differences were bootstrap
 CI bounds against files written before the bootstrap generator was pinned
 (`threefry`, 2026-12-06), and the post-pin files are byte-identical.
 
-Two edge cases met first in the pilot (fail loud kept; main-study output
+Two edge cases met first in the 2025 cohort (fail loud kept; main-study output
 unchanged): a templated trial with under 2 s of analysed samples gets tempo
 NaN and `TempoTooShort = true`, counted and warned (`extractTrialTempo_2026`;
-pilot 50 trials, 46 Ellipse and 4 Square; main study 0); and in the cutoff
+2025 cohort 50 trials, 46 Ellipse and 4 Square; main study 0); and in the cutoff
 sweep an IRLS fit whose model output is non-finite gives NaN for that trial and
 cutoff, warned, while any other error still stops the run (`iccVsCutoff_2026`).
 
@@ -1736,7 +1736,7 @@ cutoff, warned, while any other error still stops the run (`iccVsCutoff_2026`).
 
 Beta (SG6+IRLS) ICC(A,1) [95% CI], Koo & Li class on the lower bound:
 
-| Shape | msc2025 (N=61) | msc2026 (N=48) |
+| Shape | cohort2025 (N=61) | cohort2026 (N=48) |
 |---|---|---|
 | phi=0.4 | 0.877 [0.722, 0.938] moderate | 0.850 [0.748, 0.913] moderate |
 | phi=0.8 | 0.871 [0.548, 0.947] moderate | 0.878 [0.782, 0.932] good |
@@ -1745,16 +1745,16 @@ Beta (SG6+IRLS) ICC(A,1) [95% CI], Koo & Li class on the lower bound:
 | Handwriting | 0.800 [0.687, 0.875] moderate ("llll") | 0.385 [0.117, 0.601] poor ("my name is jo") |
 
 SEM on the templated shapes is similar (0.010 to 0.047 against 0.010 to
-0.046). The pilot's retest interval is shorter (median 4.3 days, range 1.8 to
-14.0, against 8.0 and 6.0 to 43.2). The pilot shows a V2 > V1 shift on the
+0.046). The 2025 cohort's retest interval is shorter (median 4.3 days, range 1.8 to
+14.0, against 8.0 and 6.0 to 43.2). The 2025 cohort shows a V2 > V1 shift on the
 three curved shapes (+0.024 to +0.036, CIs exclude 0, not equivalent at
-+/-0.03), which the main study does not. Mean jerk ICCs are higher in the pilot
++/-0.03), which the main study does not. Mean jerk ICCs are higher in the 2025 cohort
 (0.71 to 0.85 against 0.34 to 0.66). The handwriting gap is not "fixed against
 free text": both items are fixed and untemplated, and a short repeated letter
 is reproduced more consistently between visits than a phrase whose size, case
 and letter forms vary (Claims C7); the items also differ in length and
 complexity (exploratory). Output:
-`data/processed/cohortCompare/cohortCompare_msc2025_vs_msc2026_<ts>.csv/.txt`.
+`data/processed/cohortCompare/cohortCompare_cohort2025_vs_cohort2026_<ts>.csv/.txt`.
 
 ### Is the cohort difference tempo? (`compareCohortTempo_2026`, exploratory)
 
@@ -1768,7 +1768,7 @@ log tempo term; (D) within each cohort, the V2-V1 shift in beta and tempo and
 the shift left after tempo (reproduces `reportSEMReliability_2026`'s
 `AdjBetaShift`).
 
-- The pilot drew 18.3% to 32.0% faster (all four CIs exclude 0). Its mean beta
+- The 2025 cohort drew 18.3% to 32.0% faster (all four CIs exclude 0). Its mean beta
   is higher by +0.0014 to +0.0397 (no CI excludes 0).
 - Adjusted for log tempo the cohort effect is -0.0239 to -0.0057 (2 of 4 CIs
   exclude 0, both negative: phi=0.8 and Ellipse); no cohort x log tempo CI
@@ -1776,9 +1776,9 @@ the shift left after tempo (reproduces `reportSEMReliability_2026`'s
   within-person route agrees for phi=0.8, Ellipse and Square. For phi=0.4 the
   within-person slope (0.045) is far flatter than the between-person one
   (0.250) and explains 24% of the difference.
-- The pilot sped up from V1 to V2 by 10.5% to 12.3% (main study -2.1% to
+- The 2025 cohort sped up from V1 to V2 by 10.5% to 12.3% (main study -2.1% to
   +2.8%). Tempo explains 66% (phi=0.8), 61% (Ellipse), 52% (Square) and 16%
-  (phi=0.4) of the pilot's V2-V1 beta shift. What is left still excludes 0 for
+  (phi=0.4) of the 2025 cohort's V2-V1 beta shift. What is left still excludes 0 for
   phi=0.4 (+0.0278), phi=0.8 (+0.0123) and Ellipse (+0.0097); in the main study
   only phi=0.8 (+0.0118).
 
@@ -1786,11 +1786,11 @@ Reading: the cohorts differ in how fast people drew, not in how beta relates
 to tempo. Because each cohort had its own experimenter (same instructions),
 retest interval and period, the speed difference cannot be assigned to any
 one cause. Output:
-`data/processed/cohortCompare/cohortTempo_msc2025_vs_msc2026_<ts>.csv/.txt`;
+`data/processed/cohortCompare/cohortTempo_cohort2025_vs_cohort2026_<ts>.csv/.txt`;
 log `logs/cohortTempo_20261215.log`.
 
 ### Open
 
 The R and Bayes scripts are not yet cohort-aware. A demographic sensitivity
-analysis is planned for the main study only (the pilot holds no demographics
+analysis is planned for the main study only (the 2025 cohort holds no demographics
 beyond CATI and M-EDL totals).

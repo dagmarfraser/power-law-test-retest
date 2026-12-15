@@ -24,7 +24,7 @@ function results = powerAnalysisICC_R(options)
 
 arguments
     options.verbose logical = true
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.inputCSV string = ""    % default data/processed/ICC_PilotData_for_R.csv
     options.outputCSV string = ""   % default data/processed/icc_power_output.csv
 end

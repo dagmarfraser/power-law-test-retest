@@ -16,15 +16,15 @@ function out = extractTrialTempo_2026(options)
 %   (runTag = timestamp of the trial file, so the pairing is explicit).
 % FAILS LOUDLY if a run trial cannot be found in the raw data, a session file
 %   is missing or ambiguous, or a templated-shape tempo is not finite.
-% Exception (added 2026-12-15, first met in the msc2025 pilot): a templated trial with
+% Exception (added 2026-12-15, first met in the 2025 cohort): a templated trial with
 %   fewer than 2 s of analysed samples cannot resolve a 0.1-5 Hz orbit (estimateTempoF0),
 %   so its tempo is NaN with TempoTooShort = true. Counted per shape, printed and warned;
-%   never silent. No msc2026 (N=48) trial is that short, so its output is unchanged.
+%   never silent. No cohort2026 (N=48) trial is that short, so its output is unchanged.
 %
 % d.s.fraser@bham.ac.uk
 
 arguments
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.trialFile string = ""
     options.useParfor logical = true
 end

@@ -1,5 +1,5 @@
 function out = compareCohortResults_2026(options)
-% compareCohortResults_2026 - Side-by-side headline numbers for two cohorts (default msc2025 vs msc2026)
+% compareCohortResults_2026 - Side-by-side headline numbers for two cohorts (default cohort2025 vs cohort2026)
 %
 % Reads each cohort's NEWEST outputs from its own folder (cohortConfig) and puts
 % them side by side per shape. Nothing is recomputed here: every value is read
@@ -16,10 +16,10 @@ function out = compareCohortResults_2026(options)
 % Writes data/processed/cohortCompare/cohortCompare_<a>_vs_<b>_<ts>.csv and a
 % .txt log with the same numbers and the source files.
 % USAGE: out = compareCohortResults_2026();
-%        out = compareCohortResults_2026(cohorts=["msc2025" "msc2026"]);
+%        out = compareCohortResults_2026(cohorts=["cohort2025" "cohort2026"]);
 % d.s.fraser@bham.ac.uk
 arguments
-    options.cohorts (1,2) string = ["msc2025" "msc2026"]
+    options.cohorts (1,2) string = ["cohort2025" "cohort2026"]
     options.param (1,1) string = "Beta_SG6_IRLS"
 end
 shapes = ["phi=0.4", "phi=0.8", "Ellipse", "Square", "Cursive"];

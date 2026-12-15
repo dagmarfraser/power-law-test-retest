@@ -20,9 +20,9 @@ function out = mergeQuestionnaires_2026(cohort)
 % outside 7-35, missing outcome columns, or an incomplete participant x
 % visit x shape grid.
 %
-% cohort: "msc2026" (default; the project root folder is also accepted) or
-% "msc2025" (pilot). Sheet, folders and sheet format come from cohortConfig.
-% msc2025's sheet holds totals only: just 'Participant ID', 'CATI Total' and
+% cohort: "cohort2026" (default; the project root folder is also accepted) or
+% "cohort2025" (2025 cohort). Sheet, folders and sheet format come from cohortConfig.
+% cohort2025's sheet holds totals only: just 'Participant ID', 'CATI Total' and
 % 'MEDL Total' are read (its old beta columns are ignored); no subscale checks.
 %
 % CATI subscale labels are the published English et al. (2021) order and are
@@ -112,7 +112,7 @@ out = struct('questionnaires', Q, 'merged', Merged, 'files', {{fQ, fM, fR}});
 end
 
 function Q = readTotalsSheet(xlsx)
-% Totals-only sheet (msc2025): read ONLY the ID and the two totals by name; nothing else leaves the sheet.
+% Totals-only sheet (cohort2025): read ONLY the ID and the two totals by name; nothing else leaves the sheet.
 T = readtable(xlsx, 'Sheet', 'Sheet1', 'VariableNamingRule', 'preserve');
 need = {'Participant ID', 'CATI Total', 'MEDL Total'};
 assert(all(ismember(need, T.Properties.VariableNames)), 'mergeQuestionnaires_2026:badSheet', ...

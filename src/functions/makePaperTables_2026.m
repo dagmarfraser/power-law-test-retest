@@ -18,7 +18,7 @@ function out = makePaperTables_2026(options)
 %   trial file, must agree to 1e-6 per shape; n must agree.
 % d.s.fraser@bham.ac.uk
 arguments
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.param (1,1) string = "Beta_SG6_IRLS"
     options.outDir string = ""
 end

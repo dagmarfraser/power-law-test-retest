@@ -27,7 +27,7 @@ arguments
     options.parameter (1,:) char = 'Beta_SG6_IRLS'
     options.iccType (1,:) char {mustBeMember(options.iccType, {'absolute', 'consistency'})} = 'absolute'
     options.savePath string = ""
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
 end
 
 mask = strcmp(iccResults.Parameter, options.parameter) & strcmp(iccResults.ICCType, options.iccType);

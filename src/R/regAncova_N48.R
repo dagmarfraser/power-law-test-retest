@@ -21,7 +21,7 @@
 # beside partial eta^2 (the registration states f = 0.5 as its effect-size criterion).
 # These are in addition to, not instead of, the pre-declared primary run above.
 # Run from the repo root or src/:  Rscript src/R/regAncova_N48.R
-# Pilot (N=61, exploratory; the registrations cover the 2026 study only): COHORT=msc2025 Rscript src/R/regAncova_N48.R
+# 2025 cohort (N=61, exploratory; the registrations cover the 2026 study only): COHORT=cohort2025 Rscript src/R/regAncova_N48.R
 
 suppressPackageStartupMessages({
   library(lme4); library(lmerTest); library(emmeans); library(dplyr); library(ggplot2)

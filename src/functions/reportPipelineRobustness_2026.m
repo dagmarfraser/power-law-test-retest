@@ -17,7 +17,7 @@ function out = reportPipelineRobustness_2026(rootDir, primary, B, seed)
 % costs (or not) in reliability. Do not select a pipeline by its ICC.
 %
 % INPUTS (all optional)
-%   rootDir  Analysis_2026 folder or cohort name ("msc2026" default, "msc2025" pilot; via cohortConfig)
+%   rootDir  Analysis_2026 folder or cohort name ("cohort2026" default, "cohort2025" 2025 cohort; via cohortConfig)
 %   primary  primary outcome column (default 'Beta_SG6_IRLS')
 %   B        bootstrap replicates (default 4000)
 %   seed     RandStream seed (default 20261008; recorded in the CSV)

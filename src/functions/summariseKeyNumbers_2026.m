@@ -7,9 +7,9 @@ function S = summariseKeyNumbers_2026(tag, cohort)
 % writes data/processed/keyNumbers_<ts>.txt. Fails loudly if a file is missing.
 % Optional tag (e.g. '20261103_15') restricts to files whose names contain it,
 % to reproduce an earlier run's numbers (icc_power_output.csv is untimestamped: always current).
-% Optional cohort: "msc2026" (default) or "msc2025" (cohortConfig). N<n> in the file
+% Optional cohort: "cohort2026" (default) or "cohort2025" (cohortConfig). N<n> in the file
 % patterns is the participant count of the trial file read here, never a literal.
-% The N=45 vs N=48 cohort block runs only for msc2026.
+% The N=45 vs N=48 cohort block runs only for cohort2026.
 %
 % d.s.fraser@bham.ac.uk
 
@@ -63,7 +63,7 @@ for i = 1:height(ex)
     L(end+1) = add('   %s vs %s %s: %.2f [%.2f, %.2f]', ex.Trait{i}, ex.Shape{i}, ex.Outcome{i}, ex.r(i), ex.CI_lo(i), ex.CI_hi(i)); %#ok<AGROW>
 end
 
-if Co.name == "msc2026"   % N=45 vs N=48 sensitivity exists only for the MSc 2026 cohort
+if Co.name == "cohort2026"   % N=45 vs N=48 sensitivity exists only for the MSc 2026 cohort
 K = rd('cohortComparison_N45vsN48_*.csv'); Z = rd('cohortReplacements_N45vsN48_*.csv'); Q = rd('cohortPermutation_N45vsN48_*.csv');
 L(end+1) = add('Cohort: max |dICC| templated %.4f; class changes %d; max |z| %.2f; min Holm p %.3f', ...
     max(abs(K.DeltaICC(K.ShapeType <= 4))), sum(K.ClassChanged), max(abs([Z.z_MeanBeta; Z.z_Shift])), min(Q.P_Holm));

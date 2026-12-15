@@ -10,7 +10,7 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 - There were 2 visits about a week apart, each with 3 sessions of about 50 trials (10 repetitions x 5 shapes).
 - The 5 shapes were 4 traced templates indexed by angular frequency phi (Huh & Sejnowski 2015): phi=0.4, phi=0.8, an ellipse (phi=2) and a square (phi=4), plus cursive handwriting of a fixed phrase written without a template.
 - Data were recorded with an Apple Pencil on a 13" M4 iPad Pro at 240 Hz.
-- A second, independent cohort, the 2025 pilot (61 completers; same four templated shapes, iPad and instructions, a different experimenter; handwriting item four joined cursive l's), runs through the same pipeline with `cohort="msc2025"`. The two cohorts are reported side by side and never pooled (`docs/AnalysisPipeline.md`, "Two cohorts").
+- A second, independent cohort, the 2025 cohort (61 completers; same four templated shapes, iPad and instructions, a different experimenter; handwriting item four joined cursive l's), runs through the same pipeline with `cohort="cohort2025"`. The two cohorts are reported side by side and never pooled (`docs/AnalysisPipeline.md`, "Two cohorts").
 
 ## Analysis in brief
 
@@ -62,11 +62,11 @@ cd src
 runPaper_2026(stages="all", dryRun=true)             % list every step, run nothing
 runPaper_2026()                                      % "paper" stage: figures and tables (minutes)
 runPaper_2026(stages=["reliability" "sensitivity"])  % SEM/MDC95, precision, retest interval, device, leave-3-out
-runPaper_2026(stages=["core" "downstream" "reliability" "sensitivity" "checks" "cutoff" "paper"], cohort="msc2025")   % the pilot cohort
+runPaper_2026(stages=["core" "downstream" "reliability" "sensitivity" "checks" "cutoff" "paper"], cohort="cohort2025")   % the 2025 cohort
 compareCohortResults_2026(); compareCohortTempo_2026()  % the two cohorts side by side, and the tempo sensitivity analysis
 ```
 
-Each cohort's folders and exclusions are set in `src/functions/cohortConfig.m`; the default cohort is `msc2026`. Steps that apply only to the main study are recorded as "not applicable" in the pilot's manifest.
+Each cohort's folders and exclusions are set in `src/functions/cohortConfig.m`; the default cohort is `cohort2026`. Steps that apply only to the main study are recorded as "not applicable" in the 2025 cohort's manifest.
 
 The stages are `core` (the `runN48_2026` run, long), `downstream`, `reliability`, `sensitivity`, `checks` (reads every raw file), `R`, `bayes`, `cutoff` and `paper`. On an M4 Mac the whole hub takes about 30 minutes (the `cutoff` stage about 10; `bayes` reuses cached brms fits, and a first fit takes longer). After a run, `compareRunOutputs_2026(<start time>)` lists every number that changed against the previous outputs (`data/processed/runOutputDiff_*.csv`). The `paper` stage writes the visit-agreement and beta-against-tempo figures, the participant flow and trial counts, and the paper's tables (`makePaperTables_2026`, to `reports/paper/`).
 

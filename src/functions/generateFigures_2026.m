@@ -31,7 +31,7 @@ function generateFigures_2026(options)
 % written to figures/ as timestamped PNGs (300 dpi).
 
 arguments
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.iccFile string = ""
     options.thetaFile string = ""
     options.powerFile string = ""

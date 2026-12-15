@@ -16,8 +16,8 @@ function out = countStrokesPerTrial_2026(options)
 % FAILS LOUDLY if no raw files are found or a trial has no shape in its metadata.
 % d.s.fraser@bham.ac.uk
 arguments
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
-    options.excludeIDs double = NaN   % NaN = the cohort's non-completers from cohortConfig (msc2026: 101 102 214)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
+    options.excludeIDs double = NaN   % NaN = the cohort's non-completers from cohortConfig (cohort2026: 101 102 214)
     options.gapMs (1,1) double {mustBePositive} = 20
 end
 Co = cohortConfig(options.cohort); root = Co.root;

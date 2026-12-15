@@ -73,7 +73,7 @@ function [iccTable, validityTable] = iccVsCutoff_2026(options)
 % See docs/AnalysisPipeline.md ("Filter cutoff sweep").
 
 arguments
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.participantIDs = "all"
     options.cutoffs (1,:) double {mustBePositive} = [0.07 0.5 1 1.5 2.5 4 7 10 20]
     options.filterOrder (1,1) double {mustBeInteger, mustBePositive} = 4
@@ -288,7 +288,7 @@ for k = 1:numel(enh)
                     cfg.zeroLag, cfg.regressType, cfg.fs);
             catch err
                 % Non-finite model output inside the robust fit = non-converged: NaN, counted below
-                % (added 2026-12-15, first met in msc2025; any other error still stops the run).
+                % (added 2026-12-15, first met in cohort2025; any other error still stops the run).
                 if ~strcmp(err.identifier, 'stats:nlinfit:NonFiniteFunOutput'), rethrow(err); end
                 b(c) = NaN;
                 warning('iccVsCutoff:nonFiniteFit', 'ID%d trial %d cutoff %g Hz: non-finite fit, beta NaN.', pID, tr, cfg.cutoffs(c));

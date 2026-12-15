@@ -21,7 +21,7 @@ function out = reportICCPrecision_2026(options)
 % d.s.fraser@bham.ac.uk
 
 arguments
-    options.cohort (1,1) string = "msc2026"   % cohortConfig: "msc2026" (N=48) or "msc2025" (pilot)
+    options.cohort (1,1) string = "cohort2026"   % cohortConfig: "cohort2026" (N=48) or "cohort2025" (2025 cohort)
     options.iccFile string = ""
     options.pilotFile string = ""
     options.param (1,1) string = "Beta_SG6_IRLS"

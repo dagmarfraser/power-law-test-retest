@@ -4,10 +4,10 @@
 # CATI/M-EDL scores, merges them by participant, and fails loudly on any mismatch.
 #
 # Cohort switch (2026-12-15, mirrors src/functions/cohortConfig.m): environment variable
-# COHORT = "msc2026" (default; N=48 handover CSV + full-scores sheet, outputs in reports/R,
-# names exactly as before) or "msc2025" (2025 pilot, N=61: newest
-# data/processed/msc2025/trial_level_results_*.csv + questionnaires_CATI_MEDL_N61_*.csv,
-# outputs in reports/msc2025/R). The pilot has CATI and M-EDL TOTALS only (no subscales),
+# COHORT = "cohort2026" (default; N=48 handover CSV + full-scores sheet, outputs in reports/R,
+# names exactly as before) or "cohort2025" (2025 cohort, N=61: newest
+# data/processed/cohort2025/trial_level_results_*.csv + questionnaires_CATI_MEDL_N61_*.csv,
+# outputs in reports/cohort2025/R). The 2025 cohort has CATI and M-EDL TOTALS only (no subscales),
 # so its person-level measures are CATI_Total and M_EDL_Total. Cohorts are never pooled.
 # The *_N48.R script names are kept; output folders and files carry the cohort's tag (N48/N61).
 
@@ -19,12 +19,12 @@ PERSON_VARS  <- c("CATI_Total", "M_EDL_Total", "Social_Interactions", "Communica
 SHAPES       <- c(phi04 = "phi=0.4", phi08 = "phi=0.8", ellipse = "Ellipse",
                   square = "Square", cursive = "Cursive")
 
-COHORT <- Sys.getenv("COHORT", "msc2026")
-if (!COHORT %in% c("msc2026", "msc2025"))
-  stop('Unknown COHORT "', COHORT, '": use msc2026 (default) or msc2025')
-CO <- list(name = COHORT, tag = c(msc2026 = "N48", msc2025 = "N61")[[COHORT]],
-           nExpected = c(msc2026 = 48, msc2025 = 61)[[COHORT]],
-           rSub = c(msc2026 = "R", msc2025 = file.path("msc2025", "R"))[[COHORT]])
+COHORT <- Sys.getenv("COHORT", "cohort2026")
+if (!COHORT %in% c("cohort2026", "cohort2025"))
+  stop('Unknown COHORT "', COHORT, '": use cohort2026 (default) or cohort2025')
+CO <- list(name = COHORT, tag = c(cohort2026 = "N48", cohort2025 = "N61")[[COHORT]],
+           nExpected = c(cohort2026 = 48, cohort2025 = 61)[[COHORT]],
+           rSub = c(cohort2026 = "R", cohort2025 = file.path("cohort2025", "R"))[[COHORT]])
 message("Cohort: ", CO$name, " (", CO$tag, ")")
 
 # Repo root = first folder at or above the working directory holding src/ and data/
@@ -87,9 +87,9 @@ newestIn <- function(dir, pattern) {
   f[which.max(file.mtime(f))]
 }
 
-# 2025 pilot: trial-level output of runAnalysis_2026(cohort="msc2025") + CATI/M-EDL totals
+# 2025 cohort: trial-level output of runAnalysis_2026(cohort="cohort2025") + CATI/M-EDL totals
 loadMsc2025 <- function(root) {
-  pd <- file.path(root, "data", "processed", "msc2025")
+  pd <- file.path(root, "data", "processed", "cohort2025")
   tf <- newestIn(pd, "^trial_level_results_\\d{8}_\\d{6}\\.csv$")
   qf <- newestIn(pd, "^questionnaires_CATI_MEDL_N61_\\d{8}_\\d{6}\\.csv$")
   d <- read.csv(tf)
@@ -114,7 +114,7 @@ loadMsc2025 <- function(root) {
   d$ParticipantID <- factor(d$ParticipantID)
   d$Visit         <- factor(d$Visit)
   d$Session       <- factor(d$Session)
-  message(sprintf("Loaded %d trials, %d participants from %s; totals from %s (no CATI subscales in the pilot)",
+  message(sprintf("Loaded %d trials, %d participants from %s; totals from %s (no CATI subscales in the 2025 cohort)",
                   nrow(d), nlevels(d$ParticipantID), basename(tf), basename(qf)))
   attr(d, "personVars") <- pv
   d
@@ -123,13 +123,13 @@ loadMsc2025 <- function(root) {
 # Entry point used by every script: the selected cohort's trials merged with its scores.
 # Fails loud unless the participant count is the cohort's expected N.
 loadHandoverWithScores <- function(root = findRepoRoot()) {
-  d <- if (CO$name == "msc2026") loadMsc2026(root) else loadMsc2025(root)
+  d <- if (CO$name == "cohort2026") loadMsc2026(root) else loadMsc2025(root)
   if (nlevels(d$ParticipantID) != CO$nExpected)
     stop(sprintf("%s: %d participants, expected %d", CO$name, nlevels(d$ParticipantID), CO$nExpected))
   d
 }
 
-# The cohort's R output folder: reports/R (msc2026) or reports/msc2025/R (reports/ is git-ignored)
+# The cohort's R output folder: reports/R (cohort2026) or reports/cohort2025/R (reports/ is git-ignored)
 rOutRoot <- function(root) file.path(root, "reports", CO$rSub)
 
 # Timestamped output folder <analysis>_<N48|N61>_<timestamp> in the cohort's R folder

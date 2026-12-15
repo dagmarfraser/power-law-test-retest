@@ -9,14 +9,14 @@ function out = refreshDownstream_2026(cohort)
 % after runN48_2026('stage','all'). Stops on the first error (no partial
 % silent refresh). Records which trial/ICC files it used, and when each step finished.
 %
-% cohort: "msc2026" (default) or "msc2025" (pilot); every step reads and writes that
+% cohort: "cohort2026" (default) or "cohort2025" (2025 cohort); every step reads and writes that
 % cohort's folders (cohortConfig).
 %
 % Long: run in the console (or via parfeval), not through the MCP.
 %
 % d.s.fraser@bham.ac.uk
 
-if nargin < 1, cohort = "msc2026"; end
+if nargin < 1, cohort = "cohort2026"; end
 Co = cohortConfig(cohort); proc = Co.proc; fig = Co.fig;
 out.trialFile = newest(proc, 'trial_level_results_2*.csv');
 out.iccFile = newest(proc, 'icc_results_2*.csv');

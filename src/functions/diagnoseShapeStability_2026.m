@@ -17,7 +17,7 @@ function out = diagnoseShapeStability_2026(shapeType, rootDir, param, kMAD)
 %
 % INPUTS (optional except shapeType)
 %   shapeType  1-5 (5 = Cursive)
-%   rootDir    Analysis_2026 folder or cohort name ("msc2026" default, "msc2025" pilot; via cohortConfig)
+%   rootDir    Analysis_2026 folder or cohort name ("cohort2026" default, "cohort2025" 2025 cohort; via cohortConfig)
 %   param      outcome column (default 'Beta_SG6_IRLS')
 %   kMAD       robust threshold multiplier (default 5)
 %

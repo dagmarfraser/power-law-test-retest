@@ -14,7 +14,7 @@
 # The registration's H2 (t-test of questionnaire scores across time points) is NOT run: the data hold
 # one CATI/M-EDL score per participant, so there is no T2 questionnaire to compare.
 # Run from the repo root or src/:  Rscript src/R/mediation_N48.R
-# Pilot (N=61, exploratory): COHORT=msc2025 Rscript src/R/mediation_N48.R
+# 2025 cohort (N=61, exploratory): COHORT=cohort2025 Rscript src/R/mediation_N48.R
 
 suppressPackageStartupMessages({ library(lavaan); library(dplyr) })
 scriptDir <- local({
