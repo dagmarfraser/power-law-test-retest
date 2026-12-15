@@ -181,8 +181,8 @@ Zou (2012) via `ICC.Sample.Size::calculateIccSampleSize(p, p0 = 0.75, k = 2, alp
 
 | ID | Item | Status |
 |---|---|---|
-| J1 | Data release staged (current run only, session times as day offsets, MD5 manifest) but NOT published; blocked on consent wording and CATI subscale order (I2); M-EDL zeros resolved (I3) | open |
-| J2 | Data DOI (Zenodo or OSF) and README link | open |
+| J1 | Participant-level data for the N=48 study are not released: re-use consent was given by some participants but not all, so N=48 results are reported from closed data (J21). An N=48 release staging (session times as day offsets, MD5 manifest) exists but will not be published | closed (superseded by J21, 2026-12-15) |
+| J2 | Data DOI and README link for the open demonstration dataset (the N=61 pilot, J21) | open |
 | J3 | `CITATION.cff` authors: Fraser (first), Azizi, Neal (middle two alphabetical for now), Cook (last), set 2026-11-22, all four with ORCID | current |
 | J4 | Trim `docs/AnalysisPipeline.md` for a public audience (it refers to internal notes) | open |
 | J5 | Square spatial jump: 649 points (124.57 mm at 5.209) with no time gap, noted 2026-07-16. It is a finger sample (ID302, session 2026-06-03 145850, trial 25; `touch_type` 0 then 2), removed by the Pencil filter (B3); afterwards that trial's largest step is 0.77 mm. Over all 14,388 trials of the 48 included participants, every step > 10 mm without a clock gap involved a finger sample before the filter, and none remain after it, so every remaining jump is a real pen lift handled by `detectPenLifts`. Square after the filter: 16 of 2,879 trials have a step over 10 mm at a pen lift (19 have any pen lift, J12) (the July "0% gapped" figure covered 6 participants only). Source `src/functions/diagnoseSpatialJumps_2026.m`, 2026-11-26 | resolved 2026-11-26 |
@@ -200,7 +200,7 @@ Zou (2012) via `ICC.Sample.Size::calculateIccSampleSize(p, p0 = 0.75, k = 2, alp
 | J17 | The "free text" description of Cursive (S16) also appears in `README.md` (line 11) and `docs/AnalysisPipeline.md` (around lines 223, 241, 344 to 345, 1075, 1371 to 1378); corrected to the fixed untemplated phrase, also in comments of `src/R/regAncova_N48.R`, `src/R/mixedModel_N48.R` and `src/functions/extractTrialTempo_2026.m` | resolved 2026-12-06 |
 | J18 | Cursive within-session (trial-to-trial) CV and the per-shape variance decomposition from `diagnoseShapeStability_2026` are printed to the console only, so they cannot be cited ("no results without scripts"); save them to CSV before quoting. Also check why `stability_agreement_N48_20261109_113547.csv` Shift_SD (phi=0.4 0.0446, phi=0.8 0.167) differs from `visitAgreement` SD_diff (0.0655, 0.049) while the limits of agreement match; F7 uses `visitAgreement` | resolved 2026-12-06: both now saved (F8). The old Shift_SD was mean(V2 - V1) / SD(all visit means), a standardised shift, not an SD; renamed MeanShift_stdUnits, and the new SD_diff column equals `visitAgreement` SD_diff (0.0655 / 0.0492 / 0.0477 / 0.0133 / 0.0355) in `stability_agreement_N48_20261206_193533.csv` |
 | J19 | Planned control for G4: adjust only for each person's visit-to-visit change in tempo, to separate pace noise from pace as a trait | resolved 2026-12-06: run, see G9 |
-| J20 | Data release policy (Dagmar, 2026-12-13): the Zenodo release holds all 51 participants, with the 3 excluded flagged `included_in_analysis=false` plus the reason (A1, A8); every analysis stays at N=48. Builder `buildZenodoRelease_2026` (near-raw via `exportNearRaw_2026`, Motion-BIDS via `exportMotionBIDS_2026`, demographics via `exportDemographics_2026`, and derived outputs); J1 publication blockers still apply | open |
+| J21 | Data release policy (Dagmar, 2026-12-15): the N=48 data stay closed (J1). The open demonstration dataset is the N=61 pilot (section L), which has full re-use consent but no demographics. Release builder `buildZenodoRelease_2026` (near-raw, Motion-BIDS, derived); how the pilot enters the paper is still being decided | open |
 
 ## Superseded claims
 
@@ -224,6 +224,7 @@ Zou (2012) via `ICC.Sample.Size::calculateIccSampleSize(p, p0 = 0.75, k = 2, alp
 | S16 | Cursive described as "free text" whose "content differs between visits" (C7, C9, K3, L6) | C7, C9, K3, L6 | Cursive is a fixed phrase ("my name is jo") written without a template; size, capitalisation and letter forms vary between visits. Numbers unchanged (Dagmar, 2026-12-06) |
 | S17 | "Ellipse spread is largely tempo" (G4 label), readable as pace noise inflating the ICC | G4 | Tempo adjustment removes stable between-person differences; Ellipse beta partly ranks people by habitual pace. Numbers unchanged (Dagmar, 2026-12-06) |
 | S18 | Reliability against filter cutoff at N=31 (e.g. phi=0.8 0.941) | E3 | Re-run at N=48 (`iccVsCutoff_20261206_204234.csv`) |
+| S19 | J20 (2026-12-13): the Zenodo release would hold all 51 N=48-study participants, with the 3 excluded flagged | J1, J2, J20 | Re-use consent was given by some N=48 participants but not all, so those data stay closed; the release target is now the N=61 pilot (J21) (Dagmar, 2026-12-15) |
 
 ## Conflicts found when this register was built
 
