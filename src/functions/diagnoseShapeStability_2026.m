@@ -1,4 +1,4 @@
-function out = diagnoseShapeStability_2026(shapeType, rootDir, param, kMAD)
+function out = diagnoseShapeStability_2026(shapeType, cohort, param, kMAD)
 % diagnoseShapeStability_2026 - Why is one shape's test-retest ICC low?
 %
 % Built for Cursive (ShapeType 5) but works for any shape. Produces, from the
@@ -17,7 +17,7 @@ function out = diagnoseShapeStability_2026(shapeType, rootDir, param, kMAD)
 %
 % INPUTS (optional except shapeType)
 %   shapeType  1-5 (5 = Cursive)
-%   rootDir    Analysis_2026 folder or cohort name ("cohort2026" default, "cohort2025" 2025 cohort; via cohortConfig)
+%   cohort    "cohort2026" (default) or "cohort2025" (cohortConfig; a folder path is no longer accepted)
 %   param      outcome column (default 'Beta_SG6_IRLS')
 %   kMAD       robust threshold multiplier (default 5)
 %
@@ -28,10 +28,10 @@ function out = diagnoseShapeStability_2026(shapeType, rootDir, param, kMAD)
 % FAILS LOUDLY on missing columns/cells, fewer than 5
 % participants after removing movers, or an ICC/results run mismatch.
 
-if nargin < 2, rootDir = ""; end
+if nargin < 2, cohort = "cohort2026"; end
 if nargin < 3 || isempty(param),   param   = 'Beta_SG6_IRLS'; end
 if nargin < 4 || isempty(kMAD),    kMAD    = 5; end
-procDir = cohortConfig(rootDir).proc;
+procDir = cohortConfig(cohort).proc;
 tlFile  = latestFile(procDir,'trial_level_results_*.csv');
 iccFile = latestFile(procDir,'icc_results_*.csv');
 T = readtable(tlFile,  'VariableNamingRule','preserve');

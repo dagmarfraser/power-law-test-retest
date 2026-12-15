@@ -35,7 +35,7 @@ subLabels  = {'SocialInteractions','Communication','SocialCamouflage', ...
 shapeNames = {'phi04','phi08','Ellipse','Square','Cursive'};
 outcomes   = struct('prefix', {'Beta','Jerk'}, 'col', {'Beta_SG6_IRLS','MeanJerk_SG'});
 
-if nargin < 1, cohort = ""; end
+if nargin < 1, cohort = "cohort2026"; end
 Co = cohortConfig(cohort);
 procDir = Co.proc;
 xlsx    = Co.questionnaireFile;
