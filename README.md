@@ -16,7 +16,7 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 
 - **Primary pipeline:** Savitzky-Golay differentiation (SG6) with IRLS robust regression of log speed on log curvature. Five comparator pipelines ({Butterworth, SG6} x {Linear, LMLS, IRLS}) run alongside it.
 - **Reliability:** ICC(A,1), absolute agreement, on visit means. ICC(3,1) is reported as a secondary measure. Reliability is classified from the 95% CI lower bound (Koo & Li 2016), never from the point estimate. The required N comes from Zou (2012), computed in R with `ICC.Sample.Size`. `src/R/powerCalcN48.R` reproduces the a-priori calculation behind N=48 (ANCOVA, f = 0.5, power .80) and the pilot-based Zou N per shape.
-- **Measurement error and tempo:** between-visit SEM and MDC95 in beta units with participant-resampled CIs, per-trial tempo, and tempo-adjusted reliability (`reportSEMReliability_2026`, `extractTrialTempo_2026`). A second control adjusts beta only for each person's visit-to-visit change in tempo, keeping stable between-person tempo differences (`reportTempoDeviationControl_2026`). Lin's CCC is given beside ICC(A,1) (`computeCCC`); for two visits each determines the other.
+- **Measurement error and tempo:** between-visit SEM and MDC95 in beta units with participant-resampled CIs, per-trial tempo, and tempo-adjusted reliability (`reportSEMReliability_2026`, `extractTrialTempo_2026`). A second control adjusts beta only for each person's visit-to-visit change in tempo, keeping stable between-person tempo differences (`reportTempoDeviationControl_2026`). ICC(A,1) is the reliability measure throughout. Lin's CCC is given beside it in one supplementary table, to show the link: for two visits each determines the other. It comes from the [concordance toolbox](https://github.com/dagmarfraser/concordance) v2.0.2, checked against `computeCCC`.
 - **Planning information:** Zou N and the expected CI width (Bonett 2002, `reportICCPrecision_2026`) are reported per shape for future studies, not as a test of this study's size.
 - **Benchmarks:** mean and peak velocity, acceleration and jerk, all from the same SG path.
 - **Data handling** (see `docs/AnalysisPipeline.md`):
@@ -29,6 +29,7 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 ## Requirements
 
 - MATLAB (developed and run on R2025a to R2026a, on macOS and Windows), with the Signal Processing Toolbox and the Statistics and Machine Learning Toolbox. The Parallel Computing Toolbox is optional and is used for the per-participant loop.
+- The [concordance toolbox](https://github.com/dagmarfraser/concordance) v2.0.2 (MIT licence) is included in `src/reqs/`; nothing to install. `useConcordance` puts that copy first on the path and stops if MATLAB finds another version.
 - R, with `ICC.Sample.Size`, for the Zou sample-size step, and with `lme4`, `lmerTest`, `brms`, `emmeans`, `lavaan`, `dplyr`, `tidyr`, `ggplot2` and `readxl` for the supplementary and registered analyses in `src/R` (brms uses `cmdstanr` if CmdStan is installed, otherwise `rstan`). `test_computeICC_matchesR` also needs `psych` and `irr`.
 - Python 3, standard library only, for the optional email-ingestion scripts.
 
@@ -37,6 +38,7 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 ```
 src/runPaper_2026.m   hub: runs every analysis behind the paper, in stages
 src/functions/   analysis code (MATLAB), Zou step (R + shell), email ingestion (Python)
+src/reqs/        concordance toolbox v2.0.2 (commit 23f7859), unedited
 src/R/           supplementary variance decomposition (lme4, brms), the registered ANCOVA and mediation, and the power calculation
 tests/           matlab.unittest tests; old_*.m are legacy ICC references used by one test
 docs/            Claims.md (register of current claims), AnalysisPipeline.md (methods and decision log), SensitivityPlan_N48.md, DesignNotes.md
