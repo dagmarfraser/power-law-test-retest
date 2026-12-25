@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it using the metadata below. Each tagged release is archived on Zenodo with its own DOI."
 type: software
-title: "power-law-test-retest: test-retest reliability of the speed-curvature power law on iPad drawing"
+title: "power-law-test-retest: test-retest reliability of the velocity-curvature power law on iPad drawing"
 authors:
   - family-names: Fraser
     given-names: Dagmar Scott
@@ -23,12 +23,12 @@ license: MIT
 repository-code: "https://github.com/dagmarfraser/power-law-test-retest"
 abstract: >-
   MATLAB code, with supplementary R models, for a test-retest reliability
-  study of the speed-curvature power law (the exponent beta) measured from
+  study of the velocity-curvature power law (the exponent beta) measured from
   Apple Pencil drawing on an iPad. It takes raw session files to trial-level
   beta and kinematics, between-visit reliability (ICC), and the sensitivity,
   stability and robustness analyses.
 keywords:
-  - speed-curvature power law
+  - velocity-curvature power law
   - two-thirds power law
   - test-retest reliability
   - intraclass correlation
