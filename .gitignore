@@ -16,6 +16,9 @@
 !/src/functions/
 !/src/R/
 !/src/runPaper_2026.m
+!/src/reqs/
+/src/reqs/*
+!/src/reqs/dagmarfraser-concordance-23f7859/
 /src/functions/*
 !/src/functions/*.m
 !/src/functions/*.R

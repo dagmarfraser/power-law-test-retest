@@ -9,6 +9,10 @@ function result = computeCCC(data)
 % than asserted, and so the number can be quoted directly if a reviewer
 % wants it.
 %
+% The paper's CCC and its interval come from linCCC in the pinned concordance
+% toolbox (useConcordance, since 2026-12-23). This function is kept as the
+% independent check on it: makePaperTables_2026 stops if the two differ.
+%
 % INPUTS:
 %   data - n x 2 matrix, n subjects x 2 raters/sessions/visits.
 %          k=2 only: Lin's CCC is defined for paired measurements. A k>2

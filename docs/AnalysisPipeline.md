@@ -909,7 +909,41 @@ ICC(A,1) denominator collapses to `D - E[(x-y)^2]/n` where
 `D = Sx^2 + Sy^2 + (mx-my)^2` is CCC's denominator. The two differ by one
 1/n term. Nickerson (1997) makes the same point analytically.
 
-`computeCCC.m` implements Lin (1989) and cross-checks the identity on every
+**Since 2026-12-23 the CCC in Table S1 comes from the concordance toolbox**
+(`linCCC`, v2.0.2, commit 23f7859, https://github.com/dagmarfraser/concordance),
+kept unedited in `src/reqs/` and put first on the path by `useConcordance`,
+which stops if MATLAB finds any other copy. Its limits of agreement, with
+confidence intervals (`limitsOfAgreement`, Bland & Altman 1999), go in the same
+table. `makePaperTables_2026` stops if the toolbox CCC differs from `computeCCC`
+or from the identity above by 1e-9, or its limits from `stability_agreement` by
+1e-6, and saves the comparison as `check_concordance.csv`. ICC(A,1) stays the
+paper's measure; the CCC is there to show the link.
+
+What moved: only the CCC interval, by at most 0.019 at N=48. The two intervals
+answer different questions. Lin's takes the two visits as fixed. The ICC(A,1)
+interval takes them as a sample of possible visits, so it widens when the mean
+shifts between visits:
+
+| Cohort, shape | CCC | Lin's interval (toolbox) | ICC(A,1) bounds mapped to the CCC |
+|---|---|---|---|
+| cohort2026, phi=0.4 | 0.848 | [0.745, 0.911] | [0.744, 0.912] |
+| cohort2026, phi=0.8 | 0.876 | [0.791, 0.928] | [0.779, 0.931] |
+| cohort2026, Ellipse | 0.787 | [0.651, 0.874] | [0.650, 0.875] |
+| cohort2026, Square | 0.859 | [0.769, 0.916] | [0.761, 0.919] |
+| cohort2026, Cursive | 0.380 | [0.134, 0.582] | [0.115, 0.596] |
+| cohort2025, phi=0.4 | 0.875 | [0.804, 0.922] | [0.719, 0.937] |
+| cohort2025, phi=0.8 | 0.869 | [0.798, 0.916] | [0.544, 0.946] |
+| cohort2025, Ellipse | 0.841 | [0.756, 0.899] | [0.577, 0.927] |
+| cohort2025, Square | 0.813 | [0.711, 0.882] | [0.694, 0.887] |
+| cohort2025, handwriting | 0.797 | [0.683, 0.873] | [0.683, 0.873] |
+
+At N=48 the Koo & Li class of the lower bound is the same either way. In
+cohort2025 it is not: phi=0.4, phi=0.8 and Ellipse would rise from moderate to
+good on Lin's interval. Take the class from the ICC(A,1) interval only.
+Source: `reports/paper/tables_20261223_234222/check_concordance.csv` and
+`reports/cohort2025/paper/tables_20261223_234223/check_concordance.csv`.
+
+`computeCCC.m`, now the independent check, implements Lin (1989) and cross-checks the identity on every
 call (fail loud if it is violated: it is exact, so a deviation means one of
 the two implementations has drifted). `tests/test_computeCCC_matchesICC.m`
 pins it on random data, at the edges, and at the study N. Real data,
@@ -955,7 +989,7 @@ convention for test-retest reliability, and it carries the exact F-based
 CI we classify on. CCC adds no information. There is also a small-sample
 point: Lin's z-transform CI is asymptotic and conventionally wants n >= 30,
 and the confirmatory N (31 at the time this was written, 48 now) clears
-that only modestly (a shape-level subgroup would not). `computeCCC` therefore does not use Lin's asymptotic
+that only modestly (a shape-level subgroup would not). `computeCCC`, written before the toolbox was adopted, therefore does not use Lin's asymptotic
 interval at all: it maps ICC(A,1)'s exact F-based bounds through the
 identity, which is legitimate because the map is strictly monotone
 increasing.
@@ -1643,7 +1677,7 @@ added with the hub:
 | `plotBetaVsTempo_2026` | participant mean beta against tempo, Spearman rho per templated shape (`figures/betaVsTempo_*`, `betaVsTempo_*.csv`) |
 | `reportDesignAndFlow_2026` | participant flow, trial counts per shape, example traces (Cursive not drawn by default: handwriting) |
 | `reportGroupDeltaAUC_2026` | published Cohen's d as ROC-AUC with CI (`groupDeltaAUC_*.csv`) |
-| `makePaperTables_2026` | Table 1, Table 2 and Table S1 (with Lin's CCC) joined from saved outputs; errors if the inputs are not from the same run |
+| `makePaperTables_2026` | Table 1, Table 2 and Table S1 (with Lin's CCC and limits of agreement from the pinned concordance toolbox) joined from saved outputs; errors if the inputs are not from the same run |
 
 `countStrokesPerTrial_2026` (stage `checks`) counts pen-down strokes per trial
 on the analysis path and trials with `time_seconds` gaps over 20 ms.
