@@ -1,6 +1,6 @@
 # power-law-test-retest
 
-MATLAB code (with supplementary R models) for a test-retest reliability study of the speed-curvature power law (the exponent beta, Lacquaniti et al. 1983) measured from Apple Pencil drawing on an iPad. It takes the raw session files from the iPad app to trial-level beta and kinematics, between-visit reliability (ICC), and the sensitivity, stability and robustness analyses reported in the paper.
+MATLAB code (with supplementary R models) for a test-retest reliability study of the velocity-curvature power law (the exponent beta, Lacquaniti et al. 1983) measured from Apple Pencil drawing on an iPad. It takes the raw session files from the iPad app to trial-level beta and kinematics, between-visit reliability (ICC), and the sensitivity, stability and robustness analyses reported in the paper.
 
 The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The functions `differentiateKinematicsEBR.m`, `regressDataEBR.m` and `curvatureKinematicEBR.m` come from that paper's protocol and are used unchanged.
 
@@ -15,7 +15,7 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 ## Analysis in brief
 
 - **Primary pipeline:** Savitzky-Golay differentiation (SG6) with IRLS robust regression of log speed on log curvature. Five comparator pipelines ({Butterworth, SG6} x {Linear, LMLS, IRLS}) run alongside it.
-- **Reliability:** ICC(A,1), absolute agreement, on visit means. ICC(3,1) is reported as a secondary measure. Reliability is classified from the 95% CI lower bound (Koo & Li 2016), never from the point estimate. The required N comes from Zou (2012), computed in R with `ICC.Sample.Size`. `src/R/powerCalcN48.R` reproduces the a-priori calculation behind N=48 (ANCOVA, f = 0.5, power .80) and the pilot-based Zou N per shape.
+- **Reliability:** ICC(A,1), absolute agreement, on visit means. ICC(3,1) is reported as a secondary measure. Reliability is classified from the 95% CI lower bound (Koo & Li 2016), never from the point estimate. The required N comes from Zou (2012), computed in R with `ICC.Sample.Size`. `src/R/powerCalcN48.R` reproduces the a-priori calculation behind N=48 (ANCOVA, f = 0.5, power .80) and the Zou N per shape from the 2025 cohort.
 - **Measurement error and tempo:** between-visit SEM and MDC95 in beta units with participant-resampled CIs, per-trial tempo, and tempo-adjusted reliability (`reportSEMReliability_2026`, `extractTrialTempo_2026`). A second control adjusts beta only for each person's visit-to-visit change in tempo, keeping stable between-person tempo differences (`reportTempoDeviationControl_2026`). ICC(A,1) is the reliability measure throughout. Lin's CCC is given beside it in one supplementary table, to show the link: for two visits each determines the other. It comes from the [concordance toolbox](https://github.com/dagmarfraser/concordance) v2.0.2, checked against `computeCCC`.
 - **Planning information:** Zou N and the expected CI width (Bonett 2002, `reportICCPrecision_2026`) are reported per shape for future studies, not as a test of this study's size.
 - **Benchmarks:** mean and peak velocity, acceleration and jerk, all from the same SG path.
@@ -83,7 +83,7 @@ BRMS_ITER=6000 BRMS_WARMUP=2000 BRMS_TREEDEPTH=12 Rscript src/R/bayesMixedModel_
 Rscript src/R/varianceSupplementTable_N48.R <lmerRunDir> <shape>=<bayesRunDir> ...
 Rscript src/R/regAncova_N48.R                  # registered repeated-measures ANCOVA (mixed-model form)
 Rscript src/R/mediation_N48.R                  # registered mediation CATI -> beta -> jerk (lavaan)
-Rscript src/R/powerCalcN48.R                   # N=48 a-priori power calculation and pilot ICC planning N
+Rscript src/R/powerCalcN48.R                   # N=48 a-priori power calculation and 2025-cohort ICC planning N
 ```
 
 Tests: `runtests('tests')`. Run them with warnings enabled, because some tests check for warnings. The R cross-validation tests are skipped if `Rscript` is not found.
