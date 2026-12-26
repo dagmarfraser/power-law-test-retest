@@ -1,4 +1,4 @@
-function out = reportPipelineRobustness_2026(rootDir, primary, B, seed)
+function out = reportPipelineRobustness_2026(cohort, primary, B, seed)
 % reportPipelineRobustness_2026 - Is test-retest reliability robust to the analysis pipeline?
 %
 % Computes between-visit ICC(A,1) with exact CIs (computeICC) for every
@@ -17,7 +17,7 @@ function out = reportPipelineRobustness_2026(rootDir, primary, B, seed)
 % costs (or not) in reliability. Do not select a pipeline by its ICC.
 %
 % INPUTS (all optional)
-%   rootDir  Analysis_2026 folder or cohort name ("cohort2026" default, "cohort2025" 2025 cohort; via cohortConfig)
+%   cohort  "cohort2026" (default) or "cohort2025" (cohortConfig; a folder path is no longer accepted)
 %   primary  primary outcome column (default 'Beta_SG6_IRLS')
 %   B        bootstrap replicates (default 4000)
 %   seed     RandStream seed (default 20261008; recorded in the CSV)
@@ -28,11 +28,11 @@ function out = reportPipelineRobustness_2026(rootDir, primary, B, seed)
 % if the participant/shape sets differ between pipelines, or if a file is not
 % written.
 
-if nargin < 1, rootDir = ""; end
+if nargin < 1, cohort = "cohort2026"; end
 if nargin < 2 || isempty(primary), primary = 'Beta_SG6_IRLS'; end
 if nargin < 3 || isempty(B),       B = 4000; end
 if nargin < 4 || isempty(seed),    seed = 20261008; end
-Co = cohortConfig(rootDir); procDir = Co.proc; figDir = Co.fig;
+Co = cohortConfig(cohort); procDir = Co.proc; figDir = Co.fig;
 assert(isfolder(figDir), 'reportPipelineRobustness_2026:noFigDir', 'Missing folder %s', figDir);
 tlFile = latestFile(procDir,'trial_level_results_*.csv'); iccFile = latestFile(procDir,'icc_results_*.csv');
 T = readtable(tlFile, 'VariableNamingRule','preserve'); I = readtable(iccFile, 'VariableNamingRule','preserve');

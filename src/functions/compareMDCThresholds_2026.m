@@ -14,7 +14,7 @@ function C = compareMDCThresholds_2026(semFile, cohort)
 %        C = compareMDCThresholds_2026([], "cohort2025");   % 2025 cohort (cohortConfig)
 % d.s.fraser@bham.ac.uk
 
-if nargin < 2, cohort = ""; end
+if nargin < 2, cohort = "cohort2026"; end
 proc = cohortConfig(cohort).proc;
 if nargin < 1 || isempty(semFile)
     pat = sprintf('semReliability_N%d_*.csv', cohortN(cohort));

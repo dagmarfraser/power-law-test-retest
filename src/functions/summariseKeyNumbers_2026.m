@@ -14,7 +14,7 @@ function S = summariseKeyNumbers_2026(tag, cohort)
 % d.s.fraser@bham.ac.uk
 
 if nargin < 1, tag = ""; end
-if nargin < 2, cohort = ""; end
+if nargin < 2, cohort = "cohort2026"; end
 Co = cohortConfig(cohort); proc = Co.proc;
 rd = @(pat) readtable(fullfile(proc, newest(proc, pat, tag)), 'VariableNamingRule', 'preserve');
 L = strings(0, 1); add = @(varargin) sprintf(varargin{:});

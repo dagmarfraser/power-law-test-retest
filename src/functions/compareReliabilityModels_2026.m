@@ -4,7 +4,7 @@ function T = compareReliabilityModels_2026(cohort)
 % "cohort2025". Reads that cohort's newest icc_results and its R runs (reports/R for cohort2026,
 % reports/cohort2025/R for the 2025 cohort, tagged N<n>); writes reliabilityModelCompare_<ts>.csv to the
 % cohort's reports folder. Cohort switch added 2026-12-15.
-if nargin < 1, cohort = ""; end
+if nargin < 1, cohort = "cohort2026"; end
 Co = cohortConfig(cohort); tag = sprintf('N%d', cohortN(Co.name)); rd = fullfile(Co.reports, 'R');
 iccF = dir(fullfile(Co.proc,'icc_results_*.csv')); assert(~isempty(iccF), 'compareRel:noICC', 'No icc_results in %s', Co.proc);
 [~,i]=max([iccF.datenum]);

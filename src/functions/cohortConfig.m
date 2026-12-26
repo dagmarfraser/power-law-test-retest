@@ -6,7 +6,7 @@ function C = cohortConfig(cohort)
 % on either cohort. Added 2026-12-15 (Dagmar: "deal with the hardcoded
 % elements more elegantly ... with a switch").
 %
-%   cohort2026  (default) the MSc test-retest study, final N=48. Paths exactly as
+%   cohort2026  the 2026 test-retest study, final N=48. Paths exactly as
 %            before the switch existed, so every N=48 output stays where it was.
 %   cohort2025  the 2025 cohort (analysis_2025, N=61 complete). Raw data are read
 %            IN PLACE from ../analysis_2025/data2025/automatic (never copied);
@@ -17,37 +17,35 @@ function C = cohortConfig(cohort)
 % The handwriting item (ShapeType 5, "Cursive") differs: see C.handwritingItem.
 % Report the cohorts separately; never pool them.
 %
-% INPUT  cohort: "cohort2026" (default, also "" or missing), "cohort2025", or a
-%        project root folder (old rootDir callers; cohort2026 layout under it).
+% INPUT  cohort: "cohort2026" or "cohort2025". Required: there is no default and no
+%        folder form, so every caller names its cohort where it is chosen
+%        (Dagmar, 2026-12-15). Missing, "" or an unknown name stops with an error.
 % OUTPUT struct with fields
 %   name, label, root, raw, proc, fig, reports, questionnaireFile,
 %   questionnaireFormat ("subscales" | "totals"), handwritingItem,
 %   excludedIDs (non-completers among the raw folders), sessionExclude
 %   (table: ID, Session stem, Reason), isDefault.
 %
-% USAGE  C = cohortConfig();  C = cohortConfig("cohort2025");
+% USAGE  C = cohortConfig("cohort2026");  C = cohortConfig("cohort2025");
 % d.s.fraser@bham.ac.uk
 
-if nargin < 1 || isempty(cohort), cohort = "cohort2026"; end
+if nargin < 1 || isempty(cohort) || string(cohort) == ""
+    error('cohortConfig:noCohort', 'Name the cohort: "cohort2026" or "cohort2025".');
+end
 cohort = string(cohort);
 root = fileparts(fileparts(fileparts(mfilename('fullpath'))));   % src/functions -> src -> Analysis_2026
-
-layoutRoot = root;
-if isfolder(cohort)                       % backwards compatibility: callers that pass rootDir
-    layoutRoot = char(cohort); cohort = "cohort2026";
-end
 
 noExclusions = table(strings(0, 1), strings(0, 1), strings(0, 1), 'VariableNames', {'ID', 'Session', 'Reason'});
 switch cohort
     case "cohort2026"
         C.name = "cohort2026";
-        C.label = "MSc 2026 test-retest (N=48 final)";
-        C.root = layoutRoot;
-        C.raw = fullfile(layoutRoot, 'data', 'raw', 'automatic');
-        C.proc = fullfile(layoutRoot, 'data', 'processed');
-        C.fig = fullfile(layoutRoot, 'figures');
-        C.reports = fullfile(layoutRoot, 'reports');
-        C.questionnaireFile = fullfile(layoutRoot, 'data', 'CATI and M-EDL scores anonymised.xlsx');
+        C.label = "2026 cohort (N=48 final)";
+        C.root = root;
+        C.raw = fullfile(root, 'data', 'raw', 'automatic');
+        C.proc = fullfile(root, 'data', 'processed');
+        C.fig = fullfile(root, 'figures');
+        C.reports = fullfile(root, 'reports');
+        C.questionnaireFile = fullfile(root, 'data', 'CATI and M-EDL scores anonymised.xlsx');
         C.questionnaireFormat = "subscales";
         C.handwritingItem = "the fixed phrase ""my name is jo"", written without a template (Claims C7, S16; Dagmar, 2026-12-15)";
         C.excludedIDs = [101 102 214];   % non-completers (claude.md section 2)

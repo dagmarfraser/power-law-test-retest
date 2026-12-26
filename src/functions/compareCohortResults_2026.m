@@ -70,7 +70,7 @@ for s = 1:5
     end
 end
 log = [log(:); ""; "Sources:"; src(:)];
-outDir = fullfile(cohortConfig().proc, 'cohortCompare');
+outDir = fullfile(cohortConfig("cohort2026").proc, 'cohortCompare');
 if ~isfolder(outDir), mkdir(outDir); end
 ts = char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'));
 stem = fullfile(outDir, sprintf('cohortCompare_%s_vs_%s_%s', options.cohorts(1), options.cohorts(2), ts));
