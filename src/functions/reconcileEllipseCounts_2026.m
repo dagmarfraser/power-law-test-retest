@@ -12,12 +12,13 @@ function R = reconcileEllipseCounts_2026(options)
 % Writes data/processed/ellipseCountReconciliation_<ts>_trials.csv and _summary.csv.
 %
 % USAGE: R = reconcileEllipseCounts_2026();
+%        R = reconcileEllipseCounts_2026(RunStamp="20261109_112129");   % a given run (default: the newest)
 %        R = reconcileEllipseCounts_2026(RunV001=false);   % skip the slow v001 re-import
 %
 % d.s.fraser@bham.ac.uk
 
 arguments
-    options.RunStamp string = "20261109_112129"
+    options.RunStamp (1,1) string = ""      % "" = newest run
     options.PreRegRoot string = ""
     options.RunV001 (1,1) logical = true
 end
@@ -25,8 +26,8 @@ end
 here   = fileparts(mfilename('fullpath'));
 anaDir = fileparts(fileparts(here));                          % Analysis_2026
 b2b    = fileparts(fileparts(fileparts(anaDir)));            % Brain2Bee
-prereg = options.PreRegRoot;
-if prereg == "", prereg = fullfile(b2b, 'PowerLawSimulationPreReg'); end
+prereg = char(options.PreRegRoot);   % char: path lengths are counted below
+if isempty(prereg), prereg = fullfile(b2b, 'PowerLawSimulationPreReg'); end
 fnDir  = fullfile(prereg, 'src', 'functions');
 assert(isfile(fullfile(fnDir, 'importDB_fraser_v002.m')), 'reconcile:noV002', 'importDB_fraser_v002 not found in %s', fnDir);
 addpath(fnDir);
@@ -34,6 +35,10 @@ bRoot  = fullfile(prereg, 'data', 'fraser');                  % the copy the BRM
 mRoot  = fullfile(anaDir, 'data', 'raw');                     % the copy the MSc run read
 proc   = fullfile(anaDir, 'data', 'processed');
 EXCL   = ["ID101","ID102","ID214"];
+if options.RunStamp == ""
+    options.RunStamp = string(regexp(newestFile("", proc, 'trial_level_results_2*.csv'), '\d{8}_\d{6}(?=\.csv$)', 'match', 'once'));
+end
+fprintf('MSc run: %s\n', options.RunStamp);
 
 %% 1. The two raw copies must hold the same session files
 lst = @(r) sort(string(cellfun(@(p,n) [p(numel(fullfile(r,'automatic'))+2:end) '/' n], ...

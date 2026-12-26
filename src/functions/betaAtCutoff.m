@@ -1,4 +1,4 @@
-function b = betaAtCutoff(x, y, strokeId, fc, order, zeroLag, regressType, fs, sgPad, LMseeds)
+function b = betaAtCutoff(x, y, strokeId, straight, fc, order, zeroLag, regressType, fs, sgPad, LMseeds)
 % BETAATCUTOFF - Power-law beta for one trial at one Butterworth corner freq
 %
 % Promoted out of sweepFilterCutoff_2026 (2026-07-17) so that
@@ -13,6 +13,9 @@ function b = betaAtCutoff(x, y, strokeId, fc, order, zeroLag, regressType, fs, s
 % INPUTS:
 %   x, y        - trajectory (mm), column vectors
 %   strokeId    - contiguous pen-down stroke label, from detectPenLifts
+%   straight    - logical, true where the sample's window is exactly straight
+%                 (straightWindows, from the RECORDED points). Left out of the
+%                 fit, as in calculatePowerLaw since 2026-12-26.
 %   fc          - Butterworth corner frequency (Hz)
 %   order       - Butterworth order (4 = Schaal & Sternad)
 %   zeroLag     - false = single pass; true = filtfilt (DOUBLES effective order)
@@ -35,6 +38,7 @@ arguments
     x double
     y double
     strokeId double
+    straight logical
     fc (1,1) double {mustBePositive}
     order (1,1) double {mustBeInteger, mustBePositive}
     zeroLag (1,1) logical
@@ -45,6 +49,7 @@ arguments
 end
 
 b = NaN;
+assert(numel(straight) == numel(x), 'betaAtCutoff:straight', 'straight needs one value per sample');
 
 if fc >= fs/2
     warning('betaAtCutoff:cutoffAboveNyquist', ...
@@ -54,11 +59,12 @@ end
 
 v = [];
 k = [];
+st = false(0, 1);
 ws = warning('off', 'all');
 for s = unique(strokeId)'
     seg = find(strokeId == s);
-    if numel(seg) < 3*sgPad
-        continue;   % too short for a usable interior; excluded, not faked
+    if numel(seg) < 2*sgPad + 1
+        continue;   % shorter than the SG window, as in calculatePowerLaw (41 samples at 240 Hz); excluded, not faked
     end
     [dx, dy] = differentiateKinematicsEBR(x(seg), y(seg), 2, [order fc double(zeroLag)], fs);
     vel = sqrt(dx(:,2).^2 + dy(:,2).^2);
@@ -66,10 +72,11 @@ for s = unique(strokeId)'
     vel([1:sgPad, end-sgPad+1:end]) = NaN;
     v = [v; vel]; %#ok<AGROW>
     k = [k; cur]; %#ok<AGROW>
+    st = [st; reshape(straight(seg), [], 1)]; %#ok<AGROW>
 end
 warning(ws);
 
-ok = ~isnan(v) & ~isnan(k) & v > 1e-10 & k > 1e-10;
+ok = v > 0 & k > 0 & ~st;   % NaN fails > 0
 if sum(ok) > 50
     ws = warning('off', 'all');
     b = regressDataEBR(v(ok), k(ok), regressType, LMseeds, 0, 0);

@@ -10,6 +10,7 @@
 !/src/
 !/tests/
 !/docs/
+!/straightWindowTest_20261226/
 
 # src: code only
 /src/*
@@ -30,6 +31,10 @@
 # tests: MATLAB tests only
 /tests/*
 !/tests/*.m
+
+# straight-window test (26 Dec 2026): scripts only; its CSVs and logs stay out
+/straightWindowTest_20261226/*
+!/straightWindowTest_20261226/*.m
 
 # docs: named public files only (working notes, handoffs, pre-regs stay out)
 /docs/*

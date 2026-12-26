@@ -388,15 +388,15 @@ for sIdx = 1:length(pInfo.sessions)
             trialTraj.time_seconds, fs);
 
         % Raw x,y are UIKit points, not pixels. Scale set once in
-        % ipadPointsPerMm (5.209 pt/mm, M4 13" iPad Pro, 2 Nov 2026); it
-        % replaced 9.73, which understated every mm quantity by 1.87x.
+        % ipadPointsPerMm (264 ppi at 2 pixels per point, M4 13" iPad
+        % Pro); its header gives the earlier values.
         % Beta is scale-invariant; velocity, PathLength_mm and VGF are not.
         pxPerMm = ipadPointsPerMm();
         x_mm = x / pxPerMm;
         y_mm = y / pxPerMm;
 
         try
-            results = calculatePowerLaw(x_mm, y_mm, t, fs, strokeId);
+            results = calculatePowerLaw(x_mm, y_mm, t, fs, strokeId, [x y]);   % [x y]: as recorded, to find straight windows
         catch ME
             warning('Failed trial %d in %s session %d: %s', trialNum, pID, sessionNum, ME.message);
             continue;
@@ -462,6 +462,7 @@ for sIdx = 1:length(pInfo.sessions)
         row.NumLifts = numel(nMissingSamples);
         row.NumStrokes = results.NumStrokes;
         row.NumSamplesDropped = results.NumSamplesDropped;
+        row.NumStraight = results.NumStraight;   % left out of the regressions: exactly straight window
 
         % Path length within strokes only. Summing across a lift would count
         % the hop between letters as distance the pen actually drew.

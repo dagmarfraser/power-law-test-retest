@@ -85,7 +85,7 @@ for filt = {'BW', 'SG'}
 end
 
 metaCols = {'NumPoints', 'NumPoints_Regress_BW', 'NumPoints_Regress_SG6', 'SamplingFrequency', ...
-    'Duration', 'DurationElapsed', 'PathLength_mm', 'NumStrokes', 'NumLifts', 'NumSamplesDropped'};
+    'Duration', 'DurationElapsed', 'PathLength_mm', 'NumStrokes', 'NumLifts', 'NumSamplesDropped', 'NumStraight'};
 
 colOrder = [idCols, confirmatoryCols, otherPipelineCols, kinematicCols, metaCols];
 missingOut = colOrder(~ismember(colOrder, allResults.Properties.VariableNames));
@@ -168,6 +168,7 @@ end
 
 function writeReadme(readmeFile, csvFile, shapeNames)
 [~, csvName] = fileparts(csvFile);
+hopMm = 653 / ipadPointsPerMm();   % the 653-point hop between letters described under "Pen lifts"
 lines = {
     '# Student Dataset 2026: Data Dictionary'
     ''
@@ -206,7 +207,7 @@ lines = {
     sprintf('| 2 | %s |', shapeNames{2})
     sprintf('| 3 | %s |', shapeNames{3})
     sprintf('| 4 | %s |', shapeNames{4})
-    sprintf('| 5 | %s (freehand, no template -- see note below) |', shapeNames{5})
+    sprintf('| 5 | %s (the phrase "my name is jo", no template -- see note below) |', shapeNames{5})
     ''
     '## Beta (power law exponent), VGF, FitCorr'
     ''
@@ -230,10 +231,10 @@ lines = {
     'additionally has `StdJerk_{Filter}` (standard deviation across the trial).'
     ''
     '**Units: velocity mm/s, acceleration mm/s^2, jerk mm/s^3.** The raw x,y'
-    'are UIKit points, converted to mm at 5.209 points/mm (M4 13 inch iPad Pro,'
-    'verified 2026-11-02) before differentiation, so these are NOT points/s.'
-    'Exports dated before 2026-11-09 used 9.73 and understate every mm quantity'
-    '(and VGF) by about 1.87x.'
+    sprintf('are UIKit points, converted to mm at %.4f points/mm (264 ppi, 2 pixels per point,', ipadPointsPerMm())
+    'M4 13 inch iPad Pro) before differentiation, so these are NOT points/s. Exports dated'
+    '2026-11-09 to 2026-12-25 used 5.209 (mm quantities 0.23% smaller); earlier ones used'
+    '9.73 and understate every mm quantity (and VGF) by about 1.87x.'
     ''
     '## Finger and palm touches'
     ''
@@ -242,14 +243,23 @@ lines = {
     'are removed from every trial before differentiation. Exports dated before'
     '2026-11-09 kept them, which inflated the Peak kinematic columns.'
     ''
+    '## Exactly straight windows'
+    ''
+    'Where all 41 recorded points of a sample''s Savitzky-Golay window lie exactly on'
+    'one line, curvature is zero and any value the computer returns is rounding error.'
+    'Those samples are left out of the power-law fits, the same ones for every pipeline;'
+    '`NumStraight` counts them per trial (0 in most trials). They still count in the'
+    'velocity, acceleration and jerk columns. Exports dated before 2026-12-26 used a'
+    'numerical cut-off on curvature and speed (1e-10) instead.'
+    ''
     '## Pen lifts -- read this before using the Cursive kinematics'
     ''
-    'Cursive is free handwriting, so the pen leaves the glass between letters and'
+    'Cursive is handwriting, so the pen leaves the glass between letters and'
     'the digitiser records nothing while it is up. Until 2026-07-16 the pipeline'
     'differentiated straight across those gaps, turning the hop between letters'
-    'into a step discontinuity: a 67 mm hop treated as a single 1/240 s sample'
-    'produces a 16,097 mm/s spike, which the filter then smears into an inflated'
-    'peak. Every Cursive trial contained pen lifts (360/360 in the sample checked);'
+    sprintf('into a step discontinuity: a hop of 653 points (%.0f mm) treated as a single', hopMm)
+    sprintf('1/240 s sample produces a spike of about %.0f m/s, which the filter then smears', hopMm*240/1000)
+    'into an inflated peak. Every Cursive trial contained pen lifts (360/360 in the sample checked);'
     'the templated shapes are single continuous strokes and essentially never do.'
     ''
     'This is now fixed: each pen-down stroke is differentiated separately, and'
@@ -258,8 +268,8 @@ lines = {
     ''
     'If you have an export dated BEFORE 2026-07-16, its Cursive kinematic columns'
     'are affected and you should re-pull this file. Mean Peak Velocity for Cursive'
-    'fell from ~1039 to ~222 mm/s, which brings it roughly into line with Ellipse'
-    '(~161) as expected. The templated shapes are unchanged.'
+    'fell by about 79%, which brings it roughly into line with Ellipse as expected.'
+    'The templated shapes are unchanged.'
     ''
     'Worth understanding: the Cursive kinematic ICCs went DOWN once the artifact'
     'was removed (mean jerk 0.81 -> 0.64, peak velocity 0.86 -> 0.74). The old'
@@ -280,18 +290,19 @@ lines = {
     '| NumStrokes | Contiguous pen-down strokes (1 for the templated shapes; typically 5-9 for Cursive) |'
     '| NumLifts | Detected pen lifts (= NumStrokes - 1) |'
     '| NumSamplesDropped | Samples excluded because their stroke was shorter than the 41-sample Savitzky-Golay window (too short to differentiate). Reported, not silently absorbed. |'
+    '| NumStraight | Samples left out of the power-law fits because their 41-sample window is exactly straight (see "Exactly straight windows") |'
     ''
     '## A note on Cursive'
     ''
-    'Cursive has no fixed template (free handwriting), so visit-to-visit'
-    'differences in beta conflate genuine motor drift with content variability'
-    '(different letterforms each time). This is a known, diagnosed reason for'
+    'Cursive is a fixed phrase ("my name is jo") written without a template, so'
+    'visit-to-visit differences in beta conflate genuine motor drift with changes in'
+    'size, capitalisation and letter forms. This is a known, diagnosed reason for'
     'poor between-visit reliability specifically for Cursive-beta -- not a data'
     'quality problem. See `docs/AnalysisPipeline.md` for the full account.'
     ''
     'This diagnosis survived the 2026-07-16 pen-lift fix. With pen lifts handled'
     'correctly, Cursive between-visit beta ICC(A,1) rose only from 0.246 to 0.323'
-    'and its confidence interval still straddles zero. Cursive-beta is unreliable'
+    '(N=31 at the time; 0.385 [0.117, 0.601] at N=48). Cursive-beta is unreliable'
     'for a design reason, not an artifact reason, so collecting more participants'
     'will not fix it.'
     ''

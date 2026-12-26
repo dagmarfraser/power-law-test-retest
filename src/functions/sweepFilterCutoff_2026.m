@@ -60,6 +60,10 @@ function [sweepTable, sgRef] = sweepFilterCutoff_2026(options)
 %   filterOrder    - Butterworth order. Default 4 (Schaal and Sternad).
 %   zeroLag        - false = single pass (Schaal and Sternad); true = filtfilt,
 %                    which DOUBLES the effective order (4 -> 8). Default false.
+%                    With two passes at order 4 use cutoffs of 1 Hz or higher:
+%                    at 0.07 Hz rounding error alone moves one trial's beta by
+%                    up to 0.2, and at 0.25 Hz by up to 0.04 (288 trials,
+%                    straightWindowTest_20261226/checkLowCutoffRounding.m).
 %   regressType    - regressDataEBR code: 3=Linear (legacy), 5=IRLS. Default 3,
 %                    since the legacy Linear+BW pairing is what the artifact
 %                    literature is about.
@@ -74,7 +78,7 @@ function [sweepTable, sgRef] = sweepFilterCutoff_2026(options)
 %
 % USAGE:
 %   [sw, sg] = sweepFilterCutoff_2026();
-%   sweepFilterCutoff_2026('participantIDs', "all", 'zeroLag', true);
+%   sweepFilterCutoff_2026('participantIDs', "all", 'zeroLag', true, 'cutoffs', [1 1.5 2 2.5 3 4 5 10 20 40]);
 %
 % See docs/AnalysisPipeline.md ("Filter cutoff sweep").
 
@@ -254,17 +258,18 @@ for k = 1:numel(enh)
         x = d.x / pxPerMm;
         y = d.y / pxPerMm;
         strokeId = detectPenLifts(d.touch_index, d.time_seconds, fs);
+        straight = straightWindows(d.x, d.y, strokeId, 20);   % recorded points; 41-sample window, as calculatePowerLaw
         t = (1:height(d))' / fs;
 
         % SG6+IRLS reference via the confirmatory function itself, so the
         % comparator is the real pipeline rather than a re-implementation.
         ws = warning('off', 'all');
-        ref = calculatePowerLaw(x, y, t, fs, strokeId);
+        ref = calculatePowerLaw(x, y, t, fs, strokeId, [d.x d.y]);
         warning(ws);
 
         b = nan(1, numel(cutoffs));
         for c = 1:numel(cutoffs)
-            b(c) = betaAtCutoff(x, y, strokeId, cutoffs(c), order, zeroLag, regressType, fs);
+            b(c) = betaAtCutoff(x, y, strokeId, straight, cutoffs(c), order, zeroLag, regressType, fs);
         end
         trialBeta(end+1, :) = b; %#ok<AGROW>
         trialSG(end+1, 1) = ref.Beta_SG6_IRLS; %#ok<AGROW>

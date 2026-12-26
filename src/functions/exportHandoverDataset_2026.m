@@ -84,7 +84,7 @@ for filt = {'BW', 'SG'}
 end
 
 metaCols = {'NumPoints', 'NumPoints_Regress_BW', 'NumPoints_Regress_SG6', 'SamplingFrequency', ...
-    'Duration', 'DurationElapsed', 'PathLength_mm', 'NumStrokes', 'NumLifts', 'NumSamplesDropped'};
+    'Duration', 'DurationElapsed', 'PathLength_mm', 'NumStrokes', 'NumLifts', 'NumSamplesDropped', 'NumStraight'};
 
 colOrder = [idCols, confirmatoryCols, kinematicCols, metaCols];
 missingOut = colOrder(~ismember(colOrder, allResults.Properties.VariableNames));
@@ -222,7 +222,7 @@ lines = {
     sprintf('| 2 | %s |', shapeNames{2})
     sprintf('| 3 | %s |', shapeNames{3})
     sprintf('| 4 | %s |', shapeNames{4})
-    sprintf('| 5 | %s (freehand, no template -- see note below) |', shapeNames{5})
+    sprintf('| 5 | %s (the phrase "my name is jo", no template -- see note below) |', shapeNames{5})
     ''
     '## Beta (power law exponent), VGF, FitCorr'
     ''
@@ -240,9 +240,10 @@ lines = {
     'additionally has `StdJerk_{Filter}` (standard deviation across the trial).'
     ''
     '**Units: velocity mm/s, acceleration mm/s^2, jerk mm/s^3.** The raw x,y'
-    'are UIKit points, converted to mm at 5.209 points/mm (M4 13 inch iPad Pro)'
-    'before differentiation, so these are NOT points/s. Exports dated before'
-    '2026-11-09 used 9.73 and understate every mm quantity (and VGF) by about 1.87x.'
+    sprintf('are UIKit points, converted to mm at %.4f points/mm (264 ppi, 2 pixels per point,', ipadPointsPerMm())
+    'M4 13 inch iPad Pro) before differentiation, so these are NOT points/s. Exports dated'
+    '2026-11-09 to 2026-12-25 used 5.209 (mm quantities 0.23% smaller); earlier ones used'
+    '9.73 and understate every mm quantity (and VGF) by about 1.87x.'
     ''
     '## Finger and palm touches'
     ''
@@ -251,9 +252,18 @@ lines = {
     'were removed from 926 of the 14,388 trials before differentiation. Exports'
     'dated before 2026-11-09 kept them, which inflated the Peak kinematic columns.'
     ''
+    '## Exactly straight windows'
+    ''
+    'Where all 41 recorded points of a sample''s Savitzky-Golay window lie exactly on'
+    'one line, curvature is zero and any value the computer returns is rounding error.'
+    'Those samples are left out of the power-law fits, the same ones for every pipeline;'
+    '`NumStraight` counts them per trial (0 in most trials). They still count in the'
+    'velocity, acceleration and jerk columns. Exports dated before 2026-12-26 used a'
+    'numerical cut-off on curvature and speed (1e-10) instead.'
+    ''
     '## Pen lifts -- read this before using the Cursive kinematics'
     ''
-    'Cursive is free handwriting, so the pen leaves the glass between letters'
+    'Cursive is handwriting, so the pen leaves the glass between letters'
     'and the digitiser records nothing while it is up. Each pen-down stroke is'
     'differentiated separately; nothing is differentiated across a lift.'
     '`NumStrokes`, `NumLifts` and `NumSamplesDropped` record what happened per'
@@ -273,12 +283,13 @@ lines = {
     '| NumStrokes | Contiguous pen-down strokes (1 for the templated shapes; typically 5-9 for Cursive) |'
     '| NumLifts | Detected pen lifts (= NumStrokes - 1) |'
     '| NumSamplesDropped | Samples excluded because their stroke was shorter than the 41-sample Savitzky-Golay window (too short to differentiate). Reported, not silently absorbed. |'
+    '| NumStraight | Samples left out of the power-law fits because their 41-sample window is exactly straight (see "Exactly straight windows") |'
     ''
     '## A note on Cursive'
     ''
-    'Cursive has no fixed template (free handwriting), so visit-to-visit'
-    'differences in beta conflate genuine motor drift with content variability'
-    '(different letterforms each time). This is a known, diagnosed reason for'
+    'Cursive is a fixed phrase ("my name is jo") written without a template, so'
+    'visit-to-visit differences in beta conflate genuine motor drift with changes in'
+    'size, capitalisation and letter forms. This is a known, diagnosed reason for'
     'poor between-visit reliability specifically for Cursive-beta -- not a data'
     'quality problem.'
     ''

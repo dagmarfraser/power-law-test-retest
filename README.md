@@ -2,7 +2,7 @@
 
 MATLAB code (with supplementary R models) for a test-retest reliability study of the velocity-curvature power law (the exponent beta, Lacquaniti et al. 1983) measured from Apple Pencil drawing on an iPad. It takes the raw session files from the iPad app to trial-level beta and kinematics, between-visit reliability (ICC), and the sensitivity, stability and robustness analyses reported in the paper.
 
-The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The functions `differentiateKinematicsEBR.m`, `regressDataEBR.m` and `curvatureKinematicEBR.m` come from that paper's protocol and are used unchanged.
+The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The functions `differentiateKinematicsEBR.m`, `regressDataEBR.m` and `curvatureKinematicEBR.m` come from that paper's [protocol repository](https://github.com/dagmarfraser/velocity-curvature-power-law-protocol). With the settings used here they give the same output as its v1.0.1 release (`compareEBRtoPublished_2026.m`), except that beta is returned as a positive number.
 
 ## Study design
 
@@ -14,13 +14,13 @@ The method follows Fraser, Di Luca & Cook (2025), *Exp Brain Res* 243:107. The f
 
 ## Analysis in brief
 
-- **Primary pipeline:** Savitzky-Golay differentiation (SG6) with IRLS robust regression of log speed on log curvature. Five comparator pipelines ({Butterworth, SG6} x {Linear, LMLS, IRLS}) run alongside it.
+- **Primary pipeline:** Savitzky-Golay differentiation (SG6), then a robust non-linear fit (IRLS) of v = k·C^(-beta) to untransformed speed and curvature. Five comparator pipelines ({Butterworth, SG6} x {Linear, LMLS, IRLS}) run alongside it. Samples whose whole 41-sample window is exactly straight in the recorded points have zero curvature, so they are left out of all six fits (`straightWindows.m`).
 - **Reliability:** ICC(A,1), absolute agreement, on visit means. ICC(3,1) is reported as a secondary measure. Reliability is classified from the 95% CI lower bound (Koo & Li 2016), never from the point estimate. The required N comes from Zou (2012), computed in R with `ICC.Sample.Size`. `src/R/powerCalcN48.R` reproduces the a-priori calculation behind N=48 (ANCOVA, f = 0.5, power .80) and the Zou N per shape from the 2025 cohort.
 - **Measurement error and tempo:** between-visit SEM and MDC95 in beta units with participant-resampled CIs, per-trial tempo, and tempo-adjusted reliability (`reportSEMReliability_2026`, `extractTrialTempo_2026`). A second control adjusts beta only for each person's visit-to-visit change in tempo, keeping stable between-person tempo differences (`reportTempoDeviationControl_2026`). ICC(A,1) is the reliability measure throughout. Lin's CCC is given beside it in one supplementary table, to show the link: for two visits each determines the other. It comes from the [concordance toolbox](https://github.com/dagmarfraser/concordance) v2.0.2, checked against `computeCCC`.
 - **Planning information:** Zou N and the expected CI width (Bonett 2002, `reportICCPrecision_2026`) are reported per shape for future studies, not as a test of this study's size.
 - **Benchmarks:** mean and peak velocity, acceleration and jerk, all from the same SG path.
 - **Data handling** (see `docs/AnalysisPipeline.md`):
-  - Raw x,y are UIKit points at 5.209 per mm (`ipadPointsPerMm.m`).
+  - Raw x,y are UIKit points, converted to mm at 264 pixels per inch and 2 pixels per point (264/2/25.4 = 5.197 points per mm, `ipadPointsPerMm.m`).
   - Only Apple Pencil samples are kept (`touch_type == 2`, `pencilSamplesOnly.m`).
   - Pen lifts are found from the timestamp residual (`detectPenLifts.m`).
   - The first and last 50 samples of each trial are clipped, and the SG boundary samples at each pen lift are masked, so nothing is differentiated across a lift.
@@ -74,7 +74,7 @@ The stages are `core` (the `runN48_2026` run, long), `downstream`, `reliability`
 
 All outputs are timestamped files in `data/processed/`, `figures/` and `reports/`. Every number quoted in the docs comes from one of these scripts, not from console work.
 
-The supplementary variance decomposition (R) reads the SG6+IRLS handover CSV from `handover/` and the questionnaire full-scores sheet from `data/`, neither of which is in the repository, and writes to `reports/R/<timestamp>/`. Run from the repository root with relative script paths: R mangles spaces in the script path, so a folder name with a space breaks scripts that locate themselves.
+The supplementary variance decomposition (R) reads the newest `trial_level_results_*.csv` from `data/processed/` and the questionnaire full-scores sheet from `data/`, neither of which is in the repository, and writes to `reports/R/<timestamp>/`. Run from the repository root with relative script paths: R mangles spaces in the script path, so a folder name with a space breaks scripts that locate themselves.
 
 ```
 Rscript src/R/mixedModel_N48.R                 # lme4 / lmerTest

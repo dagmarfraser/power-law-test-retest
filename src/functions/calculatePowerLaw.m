@@ -1,4 +1,4 @@
-function results = calculatePowerLaw(x, y, t, fs, strokeId)
+function results = calculatePowerLaw(x, y, t, fs, strokeId, recorded)
 % calculatePowerLaw - Calculate velocity-curvature power law parameters
 %
 % Based on Fraser et al. (2025) vetted protocol
@@ -19,7 +19,20 @@ function results = calculatePowerLaw(x, y, t, fs, strokeId)
 %            carry different labels, so that nothing is differentiated across
 %            the lift. Defaults to a single stroke (all ones), which
 %            reproduces the pre-2026-07 behaviour exactly. Built by
-%            detectPenLifts() in runAnalysis_2026.
+%            detectPenLifts() in runAnalysis_2026. [] = one stroke.
+%   recorded - [x y] exactly as recorded (UIKit points, before the division by
+%            ipadPointsPerMm). REQUIRED: it is used only to find exactly straight
+%            windows (straightWindows.m), and the division rounds, so in mm a
+%            slanted straight line is no longer exactly straight.
+%
+% Samples left out of the regressions (Dagmar, 26 Dec 2026): those whose whole
+% Savitzky-Golay window (41 recorded positions at 240 Hz) lies on one exactly
+% straight line. The recorded path has zero curvature there, and zero has no
+% logarithm. Savitzky-Golay returns rounding residue instead; the Butterworth
+% filter, which has no finite window, returns small values carried over from
+% neighbouring samples. The same samples are dropped from all six pipelines. This
+% replaces the cut-offs curvature > 1e-10 and velocity > 1e-10, which had units
+% and let some of the residue through. Test: straightWindowTest_20261226 (local).
 %
 % OUTPUTS:
 %   results - struct with fields:
@@ -33,6 +46,7 @@ function results = calculatePowerLaw(x, y, t, fs, strokeId)
 %       Metadata:
 %         .NumPoints, .NumPoints_Regress_BW, .NumPoints_Regress_SG, .SamplingFrequency
 %         .NumStrokes, .NumSamplesDropped
+%         .NumStraight = valid samples left out because their window is exactly straight
 
 % Ensure column vectors
 x = x(:); y = y(:); t = t(:);
@@ -44,6 +58,10 @@ strokeId = strokeId(:);
 if numel(strokeId) ~= numel(x)
     error('calculatePowerLaw:strokeIdLength', '%s', ...
         'strokeId must be the same length as x and y');
+end
+if nargin < 6 || ~isequal(size(recorded), [numel(x) 2])
+    error('calculatePowerLaw:recorded', '%s', ...
+        'recorded is required: [x y] in recorded points, one row per sample');
 end
 
 % NOTE on the removed fs guard. This function used to check
@@ -86,15 +104,17 @@ end
 sgPad = (scaled_sg - 1) / 2;  % = 20 at 240 Hz with [4,17]
 minStrokeLen = scaled_sg;     % shorter than the SG window = no usable interior
 
+straight = straightWindows(recorded(:, 1), recorded(:, 2), strokeId, sgPad);
+
 %% Differentiation, one pen-down stroke at a time
 % Both filters assume uniform sampling. That holds WITHIN a stroke (the
 % digitiser samples at fs while the pen is on the glass) but NOT across a
 % pen lift, where an unknown number of samples is missing and the recorded
 % samples either side are spatially far apart. Differentiating across a lift
-% turns that hop into a step discontinuity: on Cursive, a 653 px (67 mm) hop
-% treated as 1/240 s produced a 16,097 mm/s finite-difference spike, which
-% the SG window then smeared into a ~1000 mm/s peak. Filtering each stroke
-% independently means nothing is ever differentiated across a lift.
+% turns that hop into a step discontinuity: on Cursive, a hop of 653 UIKit
+% points (126 mm at 264 ppi) treated as 1/240 s produced a finite-difference
+% spike of about 30 m/s, which the SG window then smeared into a peak of
+% about 1.9 m/s. Filtering each stroke independently means nothing is ever differentiated across a lift.
 %
 % Templated shapes are single continuous strokes, so strokes == 1 and this
 % loop reduces to exactly the previous single-pass behaviour.
@@ -217,6 +237,7 @@ results.PeakJerk_SG = max(jerk_SG);
 % counting validBoth is the honest number. For a single stroke the two are
 % identical (every sample inside clipRange is valid by construction).
 results.NumPoints = sum(validBoth);
+results.NumStraight = sum(validBoth & straight);
 
 %% Power law regressions: all 6 {filter x method} combinations
 % LMseeds are the nonlinear solver initial conditions [VGF, beta].
@@ -229,7 +250,7 @@ curvatureByFilter = struct('BW', curvature_BW, 'SG6', curvature_SG);
 for fIdx = 1:size(filterPaths, 1)
     filterCode = filterPaths{fIdx, 1};  % 'BW' or 'SG6'
 
-    [v_filt, k_filt, nPts] = filterForRegression(velocityByFilter.(filterCode), curvatureByFilter.(filterCode));
+    [v_filt, k_filt, nPts] = filterForRegression(velocityByFilter.(filterCode), curvatureByFilter.(filterCode), straight(clipRange));
     results.(sprintf('NumPoints_Regress_%s', filterCode)) = nPts;
 
     for mIdx = 1:size(regressionMethods, 1)
@@ -256,8 +277,10 @@ end
 end
 
 %% Helper functions
-function [v, k, n] = filterForRegression(velocity, curvature)
-    valid = curvature > 1e-10 & ~isnan(curvature) & velocity > 1e-10 & ~isnan(velocity);
+function [v, k, n] = filterForRegression(velocity, curvature, straight)
+    % Every sample that has a logarithm, except exactly straight windows (see the
+    % header). No threshold with units; NaN fails > 0.
+    valid = velocity > 0 & curvature > 0 & ~straight;
     v = velocity(valid);
     k = curvature(valid);
     n = sum(valid);
@@ -294,6 +317,7 @@ end
 function results = setNaNResults(results, regressionMethods, filterPaths)
     % Set all output fields to NaN when no valid data
     results.NumPoints = 0;
+    results.NumStraight = 0;
     results.NumPoints_Regress_BW = 0;
     results.NumPoints_Regress_SG6 = 0;
     

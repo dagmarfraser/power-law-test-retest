@@ -30,7 +30,7 @@ classdef test_calculatePowerLaw_medianKinematics < matlab.unittest.TestCase
             x = radius*cos(omega*t);
             y = radius*sin(omega*t);
 
-            r = calculatePowerLaw(x, y, t, fs);
+            r = calculatePowerLaw(x, y, t, fs, [], [x y]);
 
             testCase.verifyEqual(r.MedianVelocity_SG, r.MeanVelocity_SG, 'RelTol', 1e-3);
             testCase.verifyEqual(r.MedianVelocity_SG, r.PeakVelocity_SG, 'RelTol', 1e-3);
@@ -46,7 +46,7 @@ classdef test_calculatePowerLaw_medianKinematics < matlab.unittest.TestCase
             x = a*cos(theta);
             y = b*sin(theta);
 
-            r = calculatePowerLaw(x, y, t, fs);
+            r = calculatePowerLaw(x, y, t, fs, [], [x y]);
 
             testCase.verifyLessThan(r.MedianVelocity_SG, r.PeakVelocity_SG);
             testCase.verifyNotEqual(r.MedianVelocity_SG, r.MeanVelocity_SG);
@@ -63,7 +63,7 @@ classdef test_calculatePowerLaw_medianKinematics < matlab.unittest.TestCase
             x = 5*ones(n,1);
             y = 5*ones(n,1);
 
-            r = calculatePowerLaw(x, y, t, fs);
+            r = calculatePowerLaw(x, y, t, fs, [], [x y]);
 
             testCase.verifyTrue(isnan(r.MedianVelocity_BW));
             testCase.verifyTrue(isnan(r.MedianVelocity_SG));
@@ -84,7 +84,7 @@ classdef test_calculatePowerLaw_medianKinematics < matlab.unittest.TestCase
             t = (0:1/fs:1)';
             x = 20*cos(2*pi*t);
             y = 20*sin(2*pi*t);
-            r = calculatePowerLaw(x, y, t, fs);
+            r = calculatePowerLaw(x, y, t, fs, [], [x y]);
 
             expectedFields = {'MedianVelocity_BW', 'MedianVelocity_SG', ...
                 'MedianAcceleration_BW', 'MedianAcceleration_SG', ...

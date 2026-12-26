@@ -134,7 +134,7 @@ end
 
 function expected = independentGroundTruth()
 % Replicates runAnalysis_2026's processParticipant transform by hand:
-% edgeClip(50 each side) -> pxPerMm(5.209) -> calculatePowerLaw. If this
+% edgeClip(50 each side) -> pxPerMm(264 ppi, 2 px/point) -> calculatePowerLaw. If this
 % test ever needs updating because that transform changes, this is the
 % one place to change it to match.
 [~, x_px, y_px] = fixtureTrajectory();
@@ -147,9 +147,9 @@ x_clipped = x_px(edgeClip+1:end-edgeClip);
 y_clipped = y_px(edgeClip+1:end-edgeClip);
 tClipped = touchIndexClipped / fs;
 
-pxPerMm = 5.209;   % literal on purpose: guards ipadPointsPerMm() against drift
+pxPerMm = 264/2/25.4;   % written out on purpose (264 ppi, 2 px/point): guards ipadPointsPerMm() against drift
 x_mm = x_clipped / pxPerMm;
 y_mm = y_clipped / pxPerMm;
 
-expected = calculatePowerLaw(x_mm, y_mm, tClipped, fs);
+expected = calculatePowerLaw(x_mm, y_mm, tClipped, fs, [], [x_clipped(:) y_clipped(:)]);
 end

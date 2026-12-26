@@ -28,10 +28,9 @@ function generateDayFigures_2026(options)
 % data/processed/. Figures are written to figures/ as timestamped PNGs
 % (300 dpi).
 %
-% NOTE: absolute kinematic magnitudes use the provisional px-to-mm
-% calibration flagged in docs/EmailIngestionPipeline.md (Known Issues).
-% Fine for the reliability comparison this figure makes; verify the
-% calibration before quoting absolute values.
+% NOTE: mm quantities are plotted as they stand in the CSV; its README gives
+% the points/mm it was exported with (264 ppi, ipadPointsPerMm.m, since
+% 2026-12-26). The scale does not affect the ICCs.
 
 arguments
     options.dataFile string = ""
