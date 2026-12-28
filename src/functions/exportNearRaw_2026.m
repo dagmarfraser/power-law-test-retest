@@ -5,7 +5,7 @@ function files = exportNearRaw_2026(S, P, rawDir, outDir)
 %   <base> tracingSection-enhanced.csv -> sub-XXX/sub-XXX_ses-V_run-R_samples.csv
 %       every Pencil/finger sample: trial, scene_name, response_index (= trial 1-50),
 %       touch_index, time_seconds (resets each trial), x, y (UIKit points, origin at
-%       screen centre; 5.209 points/mm), force (pressure), altitude_angle (tilt, rad),
+%       screen centre; ipadPointsPerMm gives points/mm), force (pressure), altitude_angle (tilt, rad),
 %       azimuth_angle (rotation, rad), azimuth_x, azimuth_y, touch_type (2 Pencil, 0 finger)
 %   <base> tracingSection.csv          -> sub-XXX/sub-XXX_ses-V_run-R_trials.csv
 %       one row per trial: scene durations, image number (shape), response time

@@ -67,6 +67,10 @@ classdef test_exportStudentDataset_2026 < matlab.unittest.TestCase
                 'TrialNum', 'ShapeType', 'ShapeName', 'SessionDatetime', ...
                 'Beta_SG6_IRLS', 'VGF_SG6_IRLS', 'FitCorr_SG6_IRLS'});
 
+            % Straight-window count carried through, row by row
+            [~, src] = ismember(out.TrialNum, t.TrialNum);
+            testCase.verifyEqual(out.NumStraight, t.NumStraight(src));
+
             % Sort order: ParticipantID, Visit, SessionInVisit, ShapeType, TrialNum
             resorted = sortrows(out, {'ParticipantID', 'Visit', 'SessionInVisit', 'ShapeType', 'TrialNum'});
             testCase.verifyEqual(out.ParticipantID, resorted.ParticipantID);
@@ -141,4 +145,5 @@ t.DurationElapsed = 8*ones(nRows,1);
 t.NumStrokes = ones(nRows,1);
 t.NumLifts = zeros(nRows,1);
 t.NumSamplesDropped = zeros(nRows,1);
+t.NumStraight = (0:nRows-1)';   % exactly straight windows left out of the fits (rule of 2026-12-26)
 end

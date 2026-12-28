@@ -3,7 +3,10 @@ function out = varianceDecompHarvey_2026(root)
 %   Beta_SG6_IRLS ~ Visit + (1|PID) + (1|PID:Visit) + (1|PID:Session), per shape, all 5 shapes,
 %   plus the CATI main-effect model. Review aid only; does not touch Harvey's files.
 %   root = '.../MSc Analysis' (folder holding handover/ and Analysis_2026/).
-t = readtable(fullfile(root,'handover','StudentDataset_2026_SG6IRLS_20261109_113130.csv'));
+%   OLD DATA ON PURPOSE: reads the 9 Nov 2026 handover file of the original lmer analysis (5.209 points/mm, curvature cut-off 1e-10 in place
+%   of the straight-window rule), so its output is not a result of the 26 Dec 2026 rerun and must not be reported as one.
+warning('varianceDecompHarvey_2026:oldData', 'Uses the 9 Nov 2026 dataset, not the 26 Dec 2026 rerun.');
+t = readtable(fullfile(root,'handover','archive_scale5p209_20261109','StudentDataset_2026_SG6IRLS_20261109_113130.csv'));
 q = readtable(fullfile(root,'Analysis_2026','data','processed','questionnaires_CATI_MEDL_N48_20261109_113503.csv'));
 t = outerjoin(t, q(:,{'ParticipantID','CATI_Total'}),'Keys','ParticipantID','MergeKeys',true,'Type','left');
 assert(~any(isnan(t.CATI_Total)), 'varianceDecompHarvey_2026:CATI', 'CATI missing for some trials');

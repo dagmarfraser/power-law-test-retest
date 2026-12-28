@@ -4,6 +4,7 @@ function out = runN48_2026(options)
 % STAGES (options.stage)
 %   'preflight'  (default) read-only readiness report: preflightN48_2026
 %   'pipeline'   preflight -> runAnalysis_2026 -> runICC_2026 -> exportICCForPowerAnalysis -> powerAnalysisICC_R
+%                -> rebuildBaselineN45_2026 (the N=45 subset of the same run; the old baseline is archived)
 %   'compare'    preflight -> compareCohortsN45N48_2026, reportShiftTOST_2026, plotCorridorOfStability_2026
 %                (needs a finished 'pipeline' run)
 %   'all'        pipeline then compare
@@ -34,6 +35,7 @@ if any(options.stage == ["pipeline", "all"])
     out.iccResults = runICC_2026();
     exportICCForPowerAnalysis(out.iccResults);      % overwrites data/processed/ICC_PilotData_for_R.csv (baseline copy is frozen)
     out.power = powerAnalysisICC_R();               % overwrites data/processed/icc_power_output.csv (baseline copy is frozen)
+    out.baseline = rebuildBaselineN45_2026();       % N=45 subset of this run, so 'compare' never mixes pipeline versions
 end
 if any(options.stage == ["compare", "all"])
     zd = ""; if ispc, zd = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'data', 'processed', 'zou'); end

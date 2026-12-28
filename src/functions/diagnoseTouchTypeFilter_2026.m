@@ -83,7 +83,7 @@ save(fullfile(root, 'data', 'processed', ['touchTypeFilterEffect_' ts '.mat']), 
         X = X(edgeClip+1:end-edgeClip, :);
         sid = detectPenLifts(X.touch_index, X.time_seconds, fs);
         try
-            res = calculatePowerLaw(X.x/ppm, X.y/ppm, X.touch_index/fs, fs, sid);
+            res = calculatePowerLaw(X.x/ppm, X.y/ppm, X.touch_index/fs, fs, sid, [X.x X.y]);
         catch ME
             warning('diagnoseTouchType:fail', '%s trial %d (filter=%d): %s', X.Properties.Description, t, doFilter, ME.message);
             res = [];

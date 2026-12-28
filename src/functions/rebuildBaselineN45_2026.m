@@ -6,12 +6,13 @@ function out = rebuildBaselineN45_2026(options)
 % current run mixes pipeline changes into the N=45 vs N=48 sensitivity analysis
 % (Dagmar 2026-11-09: "N=45 is obsolete"; "the sensitivity analysis should be on
 % recent stats"). This:
-%   1. moves the old baseline_N45/ to data/processed/archive/baseline_N45_frozen20261012/
+%   1. moves the old baseline_N45/ to data/processed/archive/baseline_N45_from<run>_archived<now>/
 %   2. writes a new baseline_N45/ holding the original participants (all IDs outside
 %      newIDRange) from the given trial-level run: trial_level_results_<src>_orig.csv/.mat
 %   3. runs runICC_2026 on that subset and moves its icc_results_* into baseline_N45/
 %   4. writes MANIFEST_<today>.md (bytes + MD5) so preflightN48_2026 can check it
-% Fails loudly if the target archive exists or the subset is not the expected size.
+% runN48_2026 calls this after each pipeline run, so the comparison is always like with like.
+% Fails loudly if the subset is not the expected size.
 %
 % USAGE: out = rebuildBaselineN45_2026();   % newest trial_level_results_2*.mat
 %
@@ -26,7 +27,10 @@ end
 root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 proc = fullfile(root, 'data', 'processed');
 baseDir = fullfile(proc, 'baseline_N45');
-arch = fullfile(proc, 'archive', 'baseline_N45_frozen20261012');
+oldTrial = dir(fullfile(baseDir, 'trial_level_results_2*.csv'));
+assert(isscalar(oldTrial), 'rebuildBaseline:oldBaseline', 'Need exactly one trial-level csv in %s, found %d.', baseDir, numel(oldTrial));
+archName = sprintf('baseline_N45_from%s_archived%s', regexp(oldTrial.name, '\d{8}_\d{6}', 'match', 'once'), char(datetime('now', 'Format', 'yyyyMMdd_HHmmss')));
+arch = fullfile(proc, 'archive', archName);
 
 src = options.trialMat;
 if src == ""
@@ -69,9 +73,9 @@ end
 %% 4. Manifest
 files = dir(fullfile(baseDir, '*.*')); files = files(~[files.isdir]);
 L = {sprintf('# baseline_N45: the %d original participants from `%s` (rebuilt %s)', nOrig, srcName, datestr(now, 'yyyy-mm-dd')), '', ...
-    ['Built by `rebuildBaselineN45_2026` from the current pipeline (5.209 pt/mm scale, Pencil-only `touch_type == 2`), ' ...
-     'so the N=45 vs N=48 sensitivity analysis compares like with like. The previous baseline (frozen 2026-10-12 from the ' ...
-     '2026-08-04 run, before both fixes) is in `data/processed/archive/baseline_N45_frozen20261012/` and is obsolete. ' ...
+    ['Built by `rebuildBaselineN45_2026` from the current pipeline (' sprintf('%.4f', ipadPointsPerMm()) ' pt/mm scale, Pencil-only `touch_type == 2`), ' ...
+     'so the N=45 vs N=48 sensitivity analysis compares like with like. The previous baseline is in ' ...
+     '`data/processed/archive/' archName '/` and is obsolete. ' ...
      'Do not edit; rebuild with the script if the pipeline changes again.'], '', '| File | Bytes | MD5 |', '|---|---|---|'};
 for i = 1:numel(files)
     L{end+1} = sprintf('| `%s` | %d | %s |', files(i).name, files(i).bytes, md5file(fullfile(baseDir, files(i).name))); %#ok<AGROW>

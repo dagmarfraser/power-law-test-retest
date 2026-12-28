@@ -4,14 +4,14 @@
 # CATI/M-EDL scores, merges them by participant, and fails loudly on any mismatch.
 #
 # Cohort switch (2026-12-15, mirrors src/functions/cohortConfig.m): environment variable
-# COHORT = "cohort2026" (default; N=48 handover CSV + full-scores sheet, outputs in reports/R,
-# names exactly as before) or "cohort2025" (2025 cohort, N=61: newest
+# COHORT = "cohort2026" (default; N=48: newest data/processed/trial_level_results_*.csv + full-scores
+# sheet, outputs in reports/R, names exactly as before; until 2026-12-26 it read the 9 Nov handover
+# CSV) or "cohort2025" (2025 cohort, N=61: newest
 # data/processed/cohort2025/trial_level_results_*.csv + questionnaires_CATI_MEDL_N61_*.csv,
 # outputs in reports/cohort2025/R). The 2025 cohort has CATI and M-EDL TOTALS only (no subscales),
 # so its person-level measures are CATI_Total and M_EDL_Total. Cohorts are never pooled.
 # The *_N48.R script names are kept; output folders and files carry the cohort's tag (N48/N61).
 
-HANDOVER_CSV <- "StudentDataset_2026_SG6IRLS_20261109_113130.csv"
 SCORES_XLSX  <- file.path("data", "CATI and M-EDL scores anonymised_fullScores.xlsx")
 PERSON_VARS  <- c("CATI_Total", "M_EDL_Total", "Social_Interactions", "Communication",
                   "Social_Camouflage", "Self_Regulatory_Behaviours",
@@ -39,16 +39,30 @@ findRepoRoot <- function(start = getwd()) {
   }
 }
 
-# Handover CSV lives in <root>/handover (PC layout) or <root>/../handover (M5 Dropbox layout)
-findHandover <- function(root) {
-  cand <- file.path(c(root, dirname(root)), "handover", HANDOVER_CSV)
-  hit  <- cand[file.exists(cand)]
-  if (!length(hit)) stop("Handover CSV not found. Looked in:\n  ", paste(cand, collapse = "\n  "))
-  hit[1]
+# Newest file matching a pattern in a folder (fail loud if none)
+newestIn <- function(dir, pattern) {
+  f <- list.files(dir, pattern = pattern, full.names = TRUE)
+  if (!length(f)) stop("No file matching ", pattern, " in ", dir)
+  f[which.max(file.mtime(f))]
+}
+
+# Newest trial-level run of runAnalysis_2026 in a folder, with ShapeName added (fail loud on missing columns)
+readTrials <- function(dir) {
+  tf <- newestIn(dir, "^trial_level_results_\\d{8}_\\d{6}\\.csv$")
+  d <- read.csv(tf)
+  need <- c("ParticipantID", "Visit", "Session", "SessionInVisit", "TrialNum", "ShapeType", "Beta_SG6_IRLS", "MeanJerk_SG")
+  miss <- setdiff(need, names(d))
+  if (length(miss)) stop(basename(tf), " lacks columns: ", paste(miss, collapse = ", "))
+  if (!all(d$ShapeType %in% 1:5)) stop("ShapeType outside 1-5 in ", basename(tf))
+  if (!all(d$Session %in% 1:6)) stop("Session must be 1-6 overall in ", basename(tf))
+  d$ShapeName <- unname(SHAPES)[d$ShapeType]          # 1 phi04, 2 phi08, 3 Ellipse, 4 Square, 5 Cursive
+  attr(d, "file") <- basename(tf)
+  d
 }
 
 loadMsc2026 <- function(root) {
-  d <- read.csv(findHandover(root))
+  d <- readTrials(file.path(root, "data", "processed")); tf <- attr(d, "file")
+  d <- d[order(d$ParticipantID, d$Visit, d$SessionInVisit, d$ShapeType, d$TrialNum), ]   # row order of the handover CSV
   xl <- file.path(root, SCORES_XLSX)
   if (!file.exists(xl)) stop("Scores sheet not found: ", xl)
   # Row 1 holds group labels ("CATI Scores", "M-EDL Scores"); row 2 the column names
@@ -74,31 +88,17 @@ loadMsc2026 <- function(root) {
   d$ParticipantID <- factor(d$ParticipantID)
   d$Visit         <- factor(d$Visit)
   d$Session       <- factor(d$Session)   # 1-6 overall, so PID:Session is nested in visit
-  message(sprintf("Loaded %d trials, %d participants, scores from %s",
-                  nrow(d), nlevels(d$ParticipantID), basename(xl)))
+  message(sprintf("Loaded %d trials, %d participants from %s, scores from %s",
+                  nrow(d), nlevels(d$ParticipantID), tf, basename(xl)))
   attr(d, "personVars") <- PERSON_VARS
   d
-}
-
-# Newest file matching a pattern in a folder (fail loud if none)
-newestIn <- function(dir, pattern) {
-  f <- list.files(dir, pattern = pattern, full.names = TRUE)
-  if (!length(f)) stop("No file matching ", pattern, " in ", dir)
-  f[which.max(file.mtime(f))]
 }
 
 # 2025 cohort: trial-level output of runAnalysis_2026(cohort="cohort2025") + CATI/M-EDL totals
 loadMsc2025 <- function(root) {
   pd <- file.path(root, "data", "processed", "cohort2025")
-  tf <- newestIn(pd, "^trial_level_results_\\d{8}_\\d{6}\\.csv$")
   qf <- newestIn(pd, "^questionnaires_CATI_MEDL_N61_\\d{8}_\\d{6}\\.csv$")
-  d <- read.csv(tf)
-  need <- c("ParticipantID", "Visit", "Session", "ShapeType", "Beta_SG6_IRLS", "MeanJerk_SG")
-  miss <- setdiff(need, names(d))
-  if (length(miss)) stop(basename(tf), " lacks columns: ", paste(miss, collapse = ", "))
-  if (!all(d$ShapeType %in% 1:5)) stop("ShapeType outside 1-5 in ", basename(tf))
-  d$ShapeName <- unname(SHAPES)[d$ShapeType]          # 1 phi04, 2 phi08, 3 Ellipse, 4 Square, 5 Cursive
-  if (!all(d$Session %in% 1:6)) stop("Session must be 1-6 overall in ", basename(tf))
+  d <- readTrials(pd); tf <- attr(d, "file")
   s <- read.csv(qf)
   names(s)[names(s) == "M_EDL"] <- "M_EDL_Total"
   pv <- c("CATI_Total", "M_EDL_Total")
@@ -115,7 +115,7 @@ loadMsc2025 <- function(root) {
   d$Visit         <- factor(d$Visit)
   d$Session       <- factor(d$Session)
   message(sprintf("Loaded %d trials, %d participants from %s; totals from %s (no CATI subscales in the 2025 cohort)",
-                  nrow(d), nlevels(d$ParticipantID), basename(tf), basename(qf)))
+                  nrow(d), nlevels(d$ParticipantID), tf, basename(qf)))
   attr(d, "personVars") <- pv
   d
 }

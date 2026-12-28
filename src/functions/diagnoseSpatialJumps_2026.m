@@ -2,7 +2,7 @@ function J = diagnoseSpatialJumps_2026(options)
 % diagnoseSpatialJumps_2026 - Largest sample-to-sample spatial step per trial, before and after the Pencil filter
 %
 % Follows up the open item in docs/AnalysisPipeline.md ("Still open", pen-lift
-% section, 2026-07-16): Square showed a 649 pt (125 mm at 5.209 pt/mm) jump
+% section, 2026-07-16): Square showed a 649 pt (125 mm) jump
 % with no time gap. For every trial of the included participants it finds the
 % largest step |d(x,y)| between consecutive samples on the analysis path
 % (sorted on touch_index, edge clip 50) in two streams:

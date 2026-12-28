@@ -101,6 +101,9 @@ run_brms_shape <- function(tag) {
                                 file = file.path(fitDir, paste0(tag, "_interaction", fitSfx))), fitArgs))
   m_main <- add_criterion(m_main, "loo"); m_int <- add_criterion(m_int, "loo")
   lc <- loo_compare(m_main, m_int, criterion = "loo")
+  # Newer loo versions keep the model names in a column; their row names are only the rank
+  lcModel <- unname(c(m_main = "main", m_int = "interaction")[if ("model" %in% colnames(lc)) lc[, "model"] else rownames(lc)])
+  stopifnot(!anyNA(lcModel))
 
   # Variance shares (main model: CATI explains about none of the person variance)
   p <- as_draws_df(m_main)
@@ -124,7 +127,7 @@ run_brms_shape <- function(tag) {
   }))
 
   list(effects = rbind(post_summary(m_main, shape, "main"), post_summary(m_int, shape, "interaction")),
-       loo = data.frame(Shape = shape, Model = rownames(lc), lc[, c("elpd_diff", "se_diff")], row.names = NULL),
+       loo = data.frame(Shape = shape, Model = lcModel, lc[, c("elpd_diff", "se_diff")], row.names = NULL),
        diag = rbind(diag_row(m_main, shape, "main"), diag_row(m_int, shape, "interaction")),
        shares = vs, cor = bc)
 }

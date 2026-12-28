@@ -13,7 +13,7 @@ function C = cohortConfig(cohort)
 %            every output goes to data/processed/cohort2025/ and figures/cohort2025/,
 %            so the "newest file" look-ups of one cohort never see the other.
 %
-% Same rig and shape protocol in both (iPad16,5, 5.209 points/mm, shapes 1-4).
+% Same rig and shape protocol in both (iPad16,5, one points/mm scale: ipadPointsPerMm, shapes 1-4).
 % The handwriting item (ShapeType 5, "Cursive") differs: see C.handwritingItem.
 % Report the cohorts separately; never pool them.
 %

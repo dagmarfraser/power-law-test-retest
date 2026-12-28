@@ -280,11 +280,12 @@ for k = 1:numel(enh)
         x = d.x / cfg.pxPerMm;
         y = d.y / cfg.pxPerMm;
         sid = detectPenLifts(d.touch_index, d.time_seconds, cfg.fs);
+        straight = straightWindows(d.x, d.y, sid, 20);   % recorded points; 41-sample window, as calculatePowerLaw
 
         b = nan(1, nC);
         for c = 1:nC
             try
-                b(c) = betaAtCutoff(x, y, sid, cfg.cutoffs(c), cfg.order, ...
+                b(c) = betaAtCutoff(x, y, sid, straight, cfg.cutoffs(c), cfg.order, ...
                     cfg.zeroLag, cfg.regressType, cfg.fs);
             catch err
                 % Non-finite model output inside the robust fit = non-converged: NaN, counted below
